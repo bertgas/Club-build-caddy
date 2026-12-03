@@ -74,6 +74,14 @@ code{font-size:13px}
 #defs .std{margin:6px 0;padding-left:14px;border-left:2px solid var(--band)}
 #defs .src{font-size:13px;color:var(--mut)}#defs .src a{color:var(--gr)}
 .none{color:var(--br);font-weight:600}
+.sync{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid var(--ln);border-radius:999px;font-size:14px;white-space:nowrap}
+.sync i{width:9px;height:9px;border-radius:50%;background:var(--mut)}
+.sync b{font-weight:600}
+.sync.ok i{background:var(--gr)}.sync.ok{border-color:var(--gr)}
+.sync.busy i{background:var(--br);animation:pulse 1s infinite}
+.sync.err i,.sync.off i{background:var(--rd)}.sync.err{border-color:var(--rd);color:var(--rd)}
+@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.sync.busy i{animation:none}}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{position:relative}.chip input{position:absolute;opacity:0;inset:0;cursor:pointer}
 .chip span{display:inline-block;min-width:46px;text-align:center;padding:8px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);font-weight:600;font-size:14px}
@@ -97,7 +105,7 @@ td select{font-size:14px;padding:4px 4px}
       <select id="buildSel" aria-label="Build"></select>
       <button id="newB">New build</button><button id="dupB">Duplicate</button>
       <span id="delWrap"><button id="delB" class="dng">Delete</button></span>
-      <span id="cloudWrap" hidden><button id="cloudB">Sign in to sync</button> <span id="cloudMsg" class="note"></span></span>
+      <span class="bar"><span id="syncBadge" class="sync local" role="status" aria-live="polite"><i></i><b id="syncTxt">Saved on this device</b></span><button id="saveNow">Save now</button><span id="cloudWrap" hidden><button id="cloudB">Sign in to sync</button></span></span><span id="cloudMsg" class="note" style="flex-basis:100%"></span>
     </div>
   </div>
 </div></div>
@@ -438,17 +446,22 @@ all();
 // ---- Firebase cloud sync (Firestore: users/{uid}/builds/{id}) ----
 var fbDb=null,fbUser=null,pushT=null,pushed={};
 function cloudMsg(t){const m=$('cloudMsg');if(m)m.textContent=t}
-function cloudPush(){if(!fbDb||!fbUser)return;clearTimeout(pushT);pushT=setTimeout(()=>{const col=fbDb.collection('users').doc(fbUser.uid).collection('builds');
- const dirty=builds.filter(b=>(b.updated||0)>(pushed[b.id]||0));if(!dirty.length)return;cloudMsg('Saving…');
- Promise.all(dirty.map(b=>col.doc(b.id).set(JSON.parse(JSON.stringify(b))).then(()=>pushed[b.id]=b.updated||1))).then(()=>cloudMsg('Synced')).catch(e=>cloudMsg('Sync failed: '+e.code))},1200)}
+function tm(){return new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+function setSync(st,t){const e=$('syncBadge');if(!e)return;e.className='sync '+st;$('syncTxt').textContent=t}
+function syncIdle(){if(!fbUser)setSync('local','Saved on this device · '+tm());else if(!navigator.onLine)setSync('off','Offline · will sync');else if(builds.some(b=>(b.updated||0)>(pushed[b.id]||0)))setSync('busy','Unsaved changes');else setSync('ok','Synced · '+tm())}
+addEventListener('online',()=>{syncIdle();cloudPush(true)});addEventListener('offline',syncIdle);
+function cloudPush(now){if(!fbDb||!fbUser){syncIdle();return}clearTimeout(pushT);setSync('busy','Unsaved changes');pushT=setTimeout(()=>{if(!navigator.onLine){syncIdle();return}const col=fbDb.collection('users').doc(fbUser.uid).collection('builds');
+ const dirty=builds.filter(b=>(b.updated||0)>(pushed[b.id]||0));if(!dirty.length){syncIdle();return}setSync('busy','Saving…');
+ Promise.all(dirty.map(b=>col.doc(b.id).set(JSON.parse(JSON.stringify(b))).then(()=>pushed[b.id]=b.updated||1))).then(()=>syncIdle()).catch(e=>setSync('err','Sync failed · tap Save now'))},now?0:1200)}
 function cloudDel(id){if(fbDb&&fbUser&&id)fbDb.collection('users').doc(fbUser.uid).collection('builds').doc(id).delete().catch(()=>{})}
 function cloudPull(){cloudMsg('Loading…');fbDb.collection('users').doc(fbUser.uid).collection('builds').get().then(q=>{let n=0;
  q.forEach(d=>{const r=d.data(),i=builds.findIndex(b=>b.id===r.id);pushed[r.id]=r.updated||1;if(i<0){builds.push(r);n++}else if((r.updated||0)>(builds[i].updated||0)){builds[i]=r;n++}});
- renderSel();if(B())all();else{try{localStorage.setItem(K,JSON.stringify(builds))}catch(e){}}cloudPush();cloudMsg('Synced'+(n?` · ${n} from cloud`:''))}).catch(e=>cloudMsg('Load failed: '+e.code))}
+ renderSel();if(B())all();else{try{localStorage.setItem(K,JSON.stringify(builds))}catch(e){}}cloudPush();cloudMsg(n?`${n} build(s) loaded from cloud`:'');syncIdle()}).catch(e=>cloudMsg('Load failed: '+e.code))}
+$('saveNow').onclick=()=>{const b=B();if(b)b.updated=Date.now();try{localStorage.setItem(K,JSON.stringify(builds))}catch(e){}if(fbUser)cloudPush(true);else syncIdle()};
 (function initCloud(){const cfg=window.FIREBASE_CONFIG;if(!cfg||!window.firebase)return;try{firebase.initializeApp(cfg);fbDb=firebase.firestore();
  $('cloudWrap').hidden=false;const prov=new firebase.auth.GoogleAuthProvider();
  $('cloudB').onclick=()=>fbUser?firebase.auth().signOut():firebase.auth().signInWithPopup(prov).catch(e=>cloudMsg('Sign-in failed: '+e.code));
- firebase.auth().onAuthStateChanged(u=>{fbUser=u;$('cloudB').textContent=u?'Sign out':'Sign in to sync';if(u){cloudMsg('Signed in as '+(u.email||''));cloudPull()}else cloudMsg('Saved on this device only')})}catch(e){console.error(e)}})();
+ firebase.auth().onAuthStateChanged(u=>{fbUser=u;$('cloudB').textContent=u?'Sign out':'Sign in to sync';if(u){cloudMsg('Signed in as '+(u.email||''));cloudPull()}else{syncIdle();cloudMsg('')}})}catch(e){console.error(e)}})();
 
 }
 </script>
