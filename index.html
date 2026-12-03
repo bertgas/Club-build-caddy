@@ -126,7 +126,8 @@ td select{font-size:14px;padding:4px 4px}
     <label>Grip weight (g)<input id="w_grip" type="number" step="0.5" value="50"></label>
     <label>Grip core<select id="w_core"><option value="0.58">.580 round</option><option value="0.6" selected>.600 round</option></select></label>
     <label>Shaft butt diameter<select id="w_butt"><option value="0.58">.580</option><option value="0.6" selected>.600</option><option value="0.62">.620</option></select></label>
-    <label>Desired grip size<select id="w_gsize"></select></label>
+    <label>Grip size as made<select id="w_gmodel"><option value="-1">Undersize (−1/64″)</option><option value="0" selected>Standard</option><option value="4">Midsize (+1/16″)</option><option value="8">Jumbo (+1/8″)</option></select></label>
+<label>Desired grip size<select id="w_gsize"></select></label>
     <p class="note" id="w_wrapNote" style="grid-column:1/-1;margin:0"></p>
   </div>
   <p class="note" id="wMsg"></p>
@@ -149,7 +150,8 @@ td select{font-size:14px;padding:4px 4px}
     <label>Grip weight (g)<input id="s_grip" type="number" step="0.5"></label>
     <label>Grip core<select id="s_core"><option value="0.58">.580 round</option><option value="0.6" selected>.600 round</option></select></label>
     <label>Shaft butt diameter<select id="s_butt"><option value="0.58">.580</option><option value="0.6" selected>.600</option><option value="0.62">.620</option></select></label>
-    <label>Desired grip size<select id="s_gsize"></select></label>
+    <label>Grip size as made<select id="s_gmodel"><option value="-1">Undersize (−1/64″)</option><option value="0" selected>Standard</option><option value="4">Midsize (+1/16″)</option><option value="8">Jumbo (+1/8″)</option></select></label>
+<label>Desired grip size<select id="s_gsize"></select></label>
     <label>Tape layers (incl. base)<input id="s_wraps" type="number" step="1"></label>
     <p class="note" id="wrapNote" style="margin:2px 0 0"></p>
     <label>Tape weight per wrap (g)<input id="s_gpw" type="number" step="0.1"></label>
@@ -247,16 +249,16 @@ function club(n,o){o=o||{};const t=TYP[n]||TYP['7i'],k=t[4],adj=num(o.len),la=nu
  else{sg=o.isg?num(o.isg):gr?85:120;sl=41;bp=gr?51:50;cpm=(gr?290:300)+4*(pos-ii)}
  return{name:n,len:r2(t[0]+adj),head:t[1],shaftG:sg,shaftL:sl,bp,cpm:cpm+fx,loft:t[2],lie:r2(t[3]+la),lieStd:t[3],lenStd:t[0],tipW:0,lead:0,grip:'',tgt:'',meas:'',hcg:n==='Driver'?1.2:k==='W'?0.5:k==='H'?0.3:''}}
 function newBuild(names,o){const tg=o.target||'D2',ti=swIdx(tg),wb=num(o.wedge);
- return{id:'b'+Date.now(),name:o.name||'New build',target:tg,tol:0.5,grip:num(o.grip)||50,core:o.core||'0.6',butt:o.butt||'0.6',gsize:o.gsize||'0',wraps:wrapsFor(o.core||.6,o.butt||.6,o.gsize||0).w,gpw:1.6,fer:1.2,hcg:0,tip:1.5,ferh:2.5,gcg:4.6,tcg:5.25,cal:0,
+ return{id:'b'+Date.now(),name:o.name||'New build',target:tg,tol:0.5,grip:num(o.grip)||50,core:o.core||'0.6',butt:o.butt||'0.6',gsize:o.gsize||'0',gmodel:o.gmodel||'0',wraps:wrapsFor(o.core||.6,o.butt||.6,o.gsize||0,o.gmodel||0).w,gpw:1.6,fer:1.2,hcg:0,tip:1.5,ferh:2.5,gcg:4.6,tcg:5.25,cal:0,
   clubs:ORDER.filter(n=>names.includes(n)).map(n=>{const c=club(n,o);if(TYP[n][4]==='P')return c;c.tgt=fmtT(ti+(TYP[n][4]==='E'?wb:0));c.grip=String(num(o.grip)||50);return c})}}
 const STEP={hcg:0.1,len:0.125,lenStd:0.125,head:0.5,shaftG:0.5,shaftL:0.25,bp:0.5,cpm:1,loft:0.5,lie:0.25,lieStd:0.25,tipW:0.5,lead:0.5,grip:0.5};
 const fmtT=i=>{const L=Math.floor(i/10+1e-9);return LET[L]+String(r2(i-L*10))};
 const GS=[[-1,'Undersize (−1/64″)'],[0,'Standard'],[1,'+1/64″'],[2,'+1/32″'],[3,'+3/64″'],[4,'Midsize (+1/16″)'],[6,'+3/32″'],[8,'Jumbo (+1/8″)']];
 const gOff=(core,butt)=>Math.round((num(butt||.6)-num(core||.6))/0.02);
-function wrapsFor(core,butt,g){const need=1+num(g)-gOff(core,butt),w=Math.max(1,need);return{w,got:w-1+gOff(core,butt),need}}
+function wrapsFor(core,butt,g,m){const base=gOff(core,butt)+num(m),need=1+num(g)-base,w=Math.max(1,need);return{w,got:w-1+base,need}}
 const sz64=n=>n===0?'Std':(n>0?'+':'−')+(Math.abs(n)%4===0?Math.abs(n)/4+'/16':Math.abs(n)%2===0?Math.abs(n)/2+'/32':Math.abs(n)+'/64')+'″';
-function wrapMsg(core,butt,g){const r=wrapsFor(core,butt,g),gl=GS.find(x=>x[0]==g);let m=`${r.w} layer${r.w>1?'s':''} of 2″ two-way tape (1 base + ${r.w-1} build-up) for ${gl?gl[1]:sz64(+g)}.`;
- if(r.got!==+g)m+=` This core on this butt can only reach ${sz64(r.got)}: use a larger-core grip (e.g. .600 or .620) or a grip model made smaller.`;
+function wrapMsg(core,butt,g,gm){const r=wrapsFor(core,butt,g,gm),gl=GS.find(x=>x[0]==g);let m=`${r.w} layer${r.w>1?'s':''} of 2″ two-way tape (1 base + ${r.w-1} build-up) for ${gl?gl[1]:sz64(+g)}.`;
+ if(r.got!==+g)m+=` This grip, core and butt combination already reaches ${sz64(r.got)}: use a smaller grip model or a larger core (.600/.620).`;
  if(r.w-1>4)m+=' That is a lot of tape: a midsize or jumbo grip model is usually the better choice.';return m}
 const gsOpts=v=>GS.map(([n,l])=>`<option value="${n}"${String(n)===String(v)?' selected':''}>${l}</option>`).join('');
 const SWO=[];for(let i=80;i<=240;i++)SWO.push(fmtT(i/4));
@@ -279,7 +281,7 @@ function calc(b,c){
  const total=parts.reduce((s,[,m])=>s+m,0);
  const t=c.tgt==='none'?null:swIdx(c.tgt||b.target),d=t==null?null:t-idx;
  const lieBend=num(c.lie)-num(c.lieStd),lenDelta=L-num(c.lenStd||L);
- return{t,L,idx,M,total,d,xh,xt,parts,sg,inst,gripG,lieBend,lenDelta,lieSug:lenDelta*2,meas:swIdx(c.meas),dia:(num(b.wraps)-1+gOff(b.core,b.butt))/64};
+ return{t,L,idx,M,total,d,xh,xt,parts,sg,inst,gripG,lieBend,lenDelta,lieSug:lenDelta*2,meas:swIdx(c.meas),dia:(num(b.wraps)-1+gOff(b.core,b.butt)+num(b.gmodel))/64};
 }
 function cls(d,tol){return d==null?'':Math.abs(d)<=tol?'ok':d>0?'lo':'hi'}
 
@@ -320,8 +322,10 @@ const DEF=[
  ['grip','Grip weight','Installed grip weight (g). Heavier grip lowers SW and raises total weight.','Heavier grip lowers balance reading (Golfdom 1956). "You will lose one swingweight point by changing from a standard grip to 1/32 inch oversize" (GolfWorks). A grams-per-point figure for grips is <span class="none">not stated</span>; the tool computes it.',['tait','faq']],
  ['core','Grip core','Inside diameter of the grip (.580 or .600 round). A smaller core on the same butt stretches the grip larger.','For 1/32″ oversize: ".580 core grip and 2 layers… or .600 core grip and 3 layers of 2-inch double coated tape" (GolfWorks), so a .580 core acts about one tape layer larger than a .600.',['faq']],
  ['butt','Shaft butt diameter','Outside diameter of the shaft butt. Steel irons are commonly .600; graphite and some shafts are .580 or .620.',NONE+'The .020″ ≈ one tape layer step is inferred from the GolfWorks core example, not stated. Measure your butts.',[]],
+ ['gmodel','Grip size as made','The size the grip is manufactured at, before any build-up tape. A midsize grip with a midsize target needs only the base layer.','Midsize = +1/16″ and jumbo = +1/8″ are <span class="none">nominal common usage, not a published standard</span>; makers\' "midsize" varies, so check the grip spec.',[]],
  ['gsize','Desired grip size','Finished grip diameter relative to a standard install.','"You will lose one swingweight point by changing from a standard grip to 1/32 inch oversize"; too large tends to leave it right, too small to hook (GolfWorks). Midsize = +1/16″ and jumbo = +1/8″ are <span class="none">common usage, not a published standard</span>.',['faq']],
  ['wraps','Tape layers','Total layers of 2″ two-way tape under the grip, including the one base layer. Autofilled from core, butt and size; editable.','GolfWorks: 1/32″ oversize = .600 core + 3 layers or .580 core + 2 layers. Read as 1 base layer + 1/64″ per extra layer. That reading is <span class="none">inferred, not stated</span>.',['faq']],
+ ['gpw','Tape weight per layer','Weight of one full-length layer of 2″ two-way tape. Layers × this weight is shown per club as Tape g, counted in Total g and placed at the tape CG in each club\'s swingweight.',NONE+'The 1.6 g default is an assumption; weigh one strip of your tape and enter it.',[]],
  ['dia','Grip size','Resulting finished size vs standard, from core, butt and tape layers.','Derived from the GolfWorks layer example above.',['faq']],
  ['fer','Ferrule','Plastic trim ring at the top of the hosel.',NONE,[]],
  ['total','Total (dead) weight','Sum of all component weights.','Read on the scale\'s total-weight cradle in ounces or grams (Mitchell); 1 oz = 28.35 g (GolfWorks).',['sws','vswc']],
@@ -338,27 +342,27 @@ function renderDefs(){$('defs').innerHTML=DEF.filter(d=>d[0]!=='name').map(([k,t
 document.addEventListener('click',e=>{const a=e.target.closest('a.q');if(!a)return;e.preventDefault();const d=$('def-'+a.dataset.def);if(!d)return;$('defsWrap').open=true;d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})});
 function renderSel(){$('buildSel').innerHTML='<option value="">Select a saved build…</option>'+builds.map(b=>`<option value="${b.id}">${esc(b.name||'Untitled')}</option>`).join('');$('buildSel').value=cur||''}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-const SP=['name','target','tol','grip','core','butt','gsize','wraps','gpw','fer','hcg','tip','ferh','gcg','tcg','cal'];
-function renderSpec(){const b=B();$('s_target').innerHTML=swOpts(b.target);$('s_gsize').innerHTML=gsOpts(b.gsize??0);if(b.core==null){b.core=0.6;b.butt=0.6;b.gsize=0}SP.forEach(k=>$('s_'+k).value=b[k]??'')}
+const SP=['name','target','tol','grip','core','butt','gmodel','gsize','wraps','gpw','fer','hcg','tip','ferh','gcg','tcg','cal'];
+function renderSpec(){const b=B();$('s_target').innerHTML=swOpts(b.target);$('s_gsize').innerHTML=gsOpts(b.gsize??0);if(b.core==null){b.core=0.6;b.butt=0.6;b.gsize=0}if(b.gmodel==null){b.gmodel=0}SP.forEach(k=>$('s_'+k).value=b[k]??'')}
 function renderTable(){const b=B();
- let h='<thead><tr>'+COLS.map(c=>`<th>${c[1]}${q(c[0])}</th>`).join('')+`<th class="grp">Total g${q('total')}</th><th>SW${q('sw')}</th><th>To target${q('target')}</th><th>Lie bend${q('bend')}</th><th>Grip +dia″${q('dia')}</th><th></th></tr></thead><tbody>`;
+ let h='<thead><tr>'+COLS.map(c=>`<th>${c[1]}${q(c[0])}</th>`).join('')+`<th class="grp">Total g${q('total')}</th><th>SW${q('sw')}</th><th>To target${q('target')}</th><th>Lie bend${q('bend')}</th><th>Grip size${q('dia')}</th><th>Tape g${q('gpw')}</th><th></th></tr></thead><tbody>`;
  b.clubs.forEach((c,i)=>{h+='<tr>'+COLS.map(([k,,t])=>t==='s'?`<td><select data-i="${i}" data-k="${k}" aria-label="target ${i+1}">${swOpts(c[k]||'','Set')}</select></td>`:`<td><input class="${k==='name'?'nm':''}" data-i="${i}" data-k="${k}" ${t?'':`type="number" step="${STEP[k]||1}" inputmode="decimal"`} value="${esc(c[k]??'')}" aria-label="${k} ${i+1}"></td>`).join('')+
-  `<td class="out grp" id="o_t${i}"></td><td class="out" id="o_s${i}"></td><td class="out" id="o_d${i}"></td><td class="out" id="o_l${i}"></td><td class="out" id="o_g${i}"></td><td><button data-del="${i}" aria-label="Remove club" style="min-height:30px;padding:2px 8px">×</button></td></tr>`});
+  `<td class="out grp" id="o_t${i}"></td><td class="out" id="o_s${i}"></td><td class="out" id="o_d${i}"></td><td class="out" id="o_l${i}"></td><td class="out" id="o_g${i}"></td><td class="out" id="o_tp${i}"></td><td><button data-del="${i}" aria-label="Remove club" style="min-height:30px;padding:2px 8px">×</button></td></tr>`});
  $('tbl').innerHTML=h+'</tbody>';
 }
-function renderOut(){const b=B();if(!b)return;$('wrapNote').textContent=wrapMsg(b.core,b.butt,b.gsize)+(num(b.wraps)!==wrapsFor(b.core,b.butt,b.gsize).w?' (Layers edited by hand: '+b.wraps+'.)':'');const tol=num(b.tol);
+function renderOut(){const b=B();if(!b)return;$('wrapNote').textContent=wrapMsg(b.core,b.butt,b.gsize,b.gmodel)+(num(b.wraps)!==wrapsFor(b.core,b.butt,b.gsize,b.gmodel).w?' (Layers edited by hand: '+b.wraps+'.)':'');const tol=num(b.tol);
  const R=b.clubs.map(c=>calc(b,c));
  R.forEach((r,i)=>{const c=cls(r.d,tol);
   $('o_t'+i).textContent=r1(r.total);
   const s=$('o_s'+i);s.textContent=swStr(r.idx);s.className='out '+c;
   const d=$('o_d'+i);d.textContent=r.d==null?'–':(r.d>0?'+':'')+r1(r.d)+' pts';d.className='out '+c;
   $('o_l'+i).textContent=(r.lieBend>0?'+':'')+r2(r.lieBend)+'°'+(r.lieBend? (r.lieBend>0?' up':' flat'):'');
-  $('o_g'+i).textContent=sz64(Math.round(r.dia*64));
+  $('o_g'+i).textContent=sz64(Math.round(r.dia*64));$('o_tp'+i).textContent=r1(num(b.wraps)*num(b.gpw));
  });
  const t=swIdx(b.target),inS=R.filter(r=>r.d!=null&&Math.abs(r.d)<=tol).length;
  const RT=R.filter(r=>r.t!=null),sws=(RT.length?RT:R).map(r=>r.idx),spread=sws.length?Math.max(...sws)-Math.min(...sws):0;
  const tot=R.reduce((s,r)=>s+Math.max(0,r.d||0),0);
- $('kpis').innerHTML=[[inS+' / '+R.filter(r=>r.d!=null).length,'clubs within ±'+tol+' of target'],[r1(spread)+' pts','swingweight spread'],[R.length?swStr(sws.reduce((a,v)=>a+v,0)/sws.length):'–','set average'],[sz64(Math.round((num(b.wraps)-1+gOff(b.core,b.butt))))+' grip',b.wraps+' tape layers incl. base']]
+ $('kpis').innerHTML=[[inS+' / '+R.filter(r=>r.d!=null).length,'clubs within ±'+tol+' of target'],[r1(spread)+' pts','swingweight spread'],[R.length?swStr(sws.reduce((a,v)=>a+v,0)/sws.length):'–','set average'],[sz64(Math.round((num(b.wraps)-1+gOff(b.core,b.butt)+num(b.gmodel))))+' grip',b.wraps+' tape layers incl. base']]
   .map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
  draw(R,t,tol,b);renderFixes(R,b,tol);
  const ms=R.filter(r=>r.meas!=null);
@@ -396,7 +400,7 @@ function renderFixes(R,b,tol){
 }
 function all(){renderSel();const has=!!B();$('work').hidden=!has;$('empty').hidden=has||!$('wiz').hidden;if(has){$('wiz').hidden=true;renderSpec();renderTable();renderOut()}save()}
 
-SP.forEach(k=>$('s_'+k).addEventListener('input',e=>{const b=B();if(!b)return;if(k==='grip'){const o=String(b.grip),nv=e.target.value;b.clubs.forEach(c=>{if(c.tgt!=='none'&&(c.grip===''||c.grip==null||String(c.grip)===o))c.grip=nv});setTimeout(renderTable)}if(k==='target'){const o=swIdx(b.target),n=swIdx(e.target.value);if(o!=null&&n!=null)b.clubs.forEach(c=>{const t=swIdx(c.tgt);if(t!=null&&c.tgt!=='none')c.tgt=fmtT(t+n-o)});renderTable()}b[k]=['name','target'].includes(k)?e.target.value:e.target.value===''?'':num(e.target.value);if(k==='name')renderSel();if(['core','butt','gsize'].includes(k)){b.wraps=wrapsFor(b.core,b.butt,b.gsize).w;$('s_wraps').value=b.wraps}renderOut();save()}));
+SP.forEach(k=>$('s_'+k).addEventListener('input',e=>{const b=B();if(!b)return;if(k==='grip'){const o=String(b.grip),nv=e.target.value;b.clubs.forEach(c=>{if(c.tgt!=='none'&&(c.grip===''||c.grip==null||String(c.grip)===o))c.grip=nv});setTimeout(renderTable)}if(k==='target'){const o=swIdx(b.target),n=swIdx(e.target.value);if(o!=null&&n!=null)b.clubs.forEach(c=>{const t=swIdx(c.tgt);if(t!=null&&c.tgt!=='none')c.tgt=fmtT(t+n-o)});renderTable()}b[k]=['name','target'].includes(k)?e.target.value:e.target.value===''?'':num(e.target.value);if(k==='name')renderSel();if(['core','butt','gsize','gmodel'].includes(k)){b.wraps=wrapsFor(b.core,b.butt,b.gsize,b.gmodel).w;$('s_wraps').value=b.wraps}renderOut();save()}));
 $('tbl').addEventListener('input',e=>{const el=e.target;if(!el.dataset.k)return;const c=B().clubs[+el.dataset.i],k=el.dataset.k;c[k]=['name','meas','grip','cpm','tgt','hcg'].includes(k)?el.value:num(el.value);renderOut();save()});
 $('tbl').addEventListener('click',e=>{const d=e.target.dataset.del;if(d==null)return;B().clubs.splice(+d,1);renderTable();renderOut();save()});
 $('addC').onclick=()=>{const b=B(),l=b.clubs[b.clubs.length-1];const n=l?{...l,name:'',len:r2(l.len-0.5),lenStd:r2(num(l.lenStd)-0.5),head:l.head+7,meas:''}:club('7i');b.clubs.push(n);renderTable();renderOut();save()};
@@ -412,11 +416,11 @@ $('w_target').innerHTML=swOpts('D2');
 $('w_len').innerHTML=[-1,-.75,-.5,-.25,0,.25,.5,.75,1].map(v=>`<option value="${v}"${v?'':' selected'}>${v>0?'+':''}${v}″</option>`).join('');
 $('w_lie').innerHTML=[-3,-2,-1.5,-1,-.5,0,.5,1,1.5,2,3].map(v=>`<option value="${v}"${v?'':' selected'}>${v>0?'+':''}${v}° ${v>0?'upright':v<0?'flat':''}</option>`).join('');
 document.querySelectorAll('[data-pre]').forEach(bt=>bt.onclick=()=>{const a=bt.dataset.pre.split(',');document.querySelectorAll('#wChips input').forEach(i=>i.checked=a.includes(i.value))});
-$('w_gsize').innerHTML=gsOpts(0);const wN=()=>$('w_wrapNote').textContent=wrapMsg($('w_core').value,$('w_butt').value,$('w_gsize').value);['w_core','w_butt','w_gsize'].forEach(i=>$(i).onchange=wN);wN();
+$('w_gsize').innerHTML=gsOpts(0);const wN=()=>$('w_wrapNote').textContent=wrapMsg($('w_core').value,$('w_butt').value,$('w_gsize').value,$('w_gmodel').value);['w_core','w_butt','w_gsize','w_gmodel'].forEach(i=>$(i).onchange=wN);wN();
 $('w_mat').onchange=e=>{$('w_isg').value=e.target.value==='graphite'?85:120};
 $('wX').onclick=()=>{$('wiz').hidden=true;all()};
 $('wGo').onclick=()=>{const names=[...document.querySelectorAll('#wChips input:checked')].map(i=>i.value);if(!names.length){$('wMsg').textContent='Pick at least one club.';return}
- const b=newBuild(names,{name:$('w_name').value.trim(),target:$('w_target').value,wedge:$('w_wedge').value,mat:$('w_mat').value,flex:$('w_flex').value,len:$('w_len').value,lie:$('w_lie').value,grip:$('w_grip').value,core:$('w_core').value,butt:$('w_butt').value,gsize:$('w_gsize').value,isg:$('w_isg').value,wsg:$('w_wsg').value});
+ const b=newBuild(names,{name:$('w_name').value.trim(),target:$('w_target').value,wedge:$('w_wedge').value,mat:$('w_mat').value,flex:$('w_flex').value,len:$('w_len').value,lie:$('w_lie').value,grip:$('w_grip').value,core:$('w_core').value,butt:$('w_butt').value,gsize:$('w_gsize').value,gmodel:$('w_gmodel').value,isg:$('w_isg').value,wsg:$('w_wsg').value});
  builds.push(b);cur=b.id;$('wiz').hidden=true;all()};
 $('dupB').onclick=()=>{if(!B())return;const s=JSON.parse(JSON.stringify(B()));s.id='b'+Date.now();s.name+=' (copy)';builds.push(s);cur=s.id;all()};
 function bindDel(){$('delB').onclick=()=>{if(!B())return;$('delWrap').innerHTML='<span class="conf">Delete this build? <button id="dY" class="dng">Delete</button><button id="dN">Keep</button></span>';$('dY').onclick=()=>{cloudDel(cur);builds=builds.filter(b=>b.id!==cur);cur=null;resetDel2();all()};$('dN').onclick=resetDel2}}
