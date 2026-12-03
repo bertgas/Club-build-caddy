@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Club Build Caddy</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a build-bench spec sheet
+   IDEA the clubmaker's swingweight scale and build card
+   PICTURE the set across: each club's swingweight vs the target band, arrow to fix
+   COLOUR white ground, deep fairway ink #0d3b2c, green #1f7a4d leads, brass #c7841a accent, red for out of spec
+   TYPE Space Grotesk + Inter
+   LAYOUT title + build picker on top, chart full width with spec panel right, editable table, fixes, formulas */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1612);--ink:light-dark(#0d2a20,#e4efe9);--mut:light-dark(#5a6e66,#93a89f);--ln:light-dark(#dbe5e0,#22352d);--pn:light-dark(#f3f8f5,#10211a);--gr:light-dark(#1f7a4d,#46c486);--br:light-dark(#b07012,#e3a53c);--rd:light-dark(#c0362c,#ff7466);--band:light-dark(#d8eee2,#163a2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1320px;margin:0 auto}
+h1,h2{font-family:"Space Grotesk",sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4vw,44px)}
+h2{font-size:22px;margin-bottom:10px}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
+.sub{color:var(--mut);margin:6px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input{font:inherit;color:inherit}
+button{border:1px solid var(--ln);background:var(--pn);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:38px}
+button:hover{border-color:var(--gr)}
+button.pri{background:var(--gr);color:var(--bg);border-color:var(--gr);font-weight:600}
+button.dng{color:var(--rd)}
+select,input{border:1px solid var(--ln);background:var(--bg);border-radius:7px;padding:6px 8px;font-size:15px}
+input:focus,select:focus{outline:2px solid var(--gr);outline-offset:-1px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media(min-width:960px){.grid{grid-template-columns:minmax(0,1fr) 340px}}
+.panel{border:1px solid var(--ln);border-radius:12px;background:var(--pn);padding:16px}
+.grid>.panel:first-child{display:flex;flex-direction:column}
+.fig{position:relative;min-height:330px;flex:1}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--pn);stroke-width:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-bottom:12px}
+.kpi b{display:block;font:700 26px "Space Grotesk",sans-serif;white-space:nowrap}
+.kpi span{color:var(--mut);font-size:13px}
+.spec label{display:grid;grid-template-columns:minmax(0,1fr) auto 96px;gap:8px;align-items:center;padding:4px 0;font-size:14px}
+.spec label input,.spec label select{width:100%}
+.spec h3{font-size:13px;color:var(--mut);margin:12px 0 2px;font-weight:600}
+.scroll{overflow-x:auto;border:1px solid var(--ln);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 6px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--mut);font-size:12.5px;background:var(--pn);position:sticky;top:0}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
+th:first-child{background:var(--pn)}
+td input{width:66px;text-align:right;padding:4px 6px;font-size:14px}
+td input.nm{width:56px;text-align:left}
+td.out{font-weight:600;font-variant-numeric:tabular-nums}
+.ok{color:var(--gr)}.hi{color:var(--rd)}.lo{color:var(--br)}
+.grp{border-left:2px solid var(--ln)}
+.fixes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.fix{border:1px solid var(--ln);border-radius:10px;padding:12px;font-size:14px}
+.fix b{font-family:"Space Grotesk",sans-serif;font-size:17px}
+.fix ul{margin:6px 0 0;padding-left:18px}
+.fix .tag{float:right;font-weight:600}
+.note{font-size:13px;color:var(--mut)}
+details{border-top:1px solid var(--ln);padding:10px 0}
+summary{cursor:pointer;font-weight:600}
+textarea{width:100%;min-height:140px;font:13px ui-monospace,monospace;border:1px solid var(--ln);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink)}
+.flag{display:inline-block;font-size:12px;font-weight:600;color:var(--br);border:1px solid var(--br);border-radius:5px;padding:0 5px;margin-left:4px}
+.conf{display:inline-flex;gap:6px;align-items:center;font-size:14px}
+code{font-size:13px}
+.q{display:inline-grid;place-items:center;width:17px;height:17px;margin-left:4px;border-radius:50%;border:1px solid var(--ln);font-size:11px;font-weight:700;color:var(--gr);text-decoration:none;vertical-align:1px}
+.q:hover{border-color:var(--gr)}
+#defs details{padding:8px 0}#defs summary{font-weight:500}
+#defs .std{margin:6px 0;padding-left:14px;border-left:2px solid var(--band)}
+#defs .src{font-size:13px;color:var(--mut)}#defs .src a{color:var(--gr)}
+.none{color:var(--br);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{position:relative}.chip input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.chip span{display:inline-block;min-width:46px;text-align:center;padding:8px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);font-weight:600;font-size:14px}
+.chip input:checked+span{background:var(--gr);border-color:var(--gr);color:var(--bg)}
+.chip input:focus-visible+span{outline:2px solid var(--gr);outline-offset:2px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.wgrid label{display:grid;gap:4px;font-size:14px;font-weight:500}
+.grpL{font-size:13px;color:var(--mut);font-weight:600;margin:12px 0 6px}
+.empty{text-align:center;padding:56px 16px}
+.empty p{color:var(--mut);max-width:520px;margin:10px auto 18px}
+td select{font-size:14px;padding:4px 4px}
+</style>
+</head>
+<body>
+
+<div class="band"><div class="wrap">
+  <div class="top">
+    <div><h1>Club Build Caddy</h1><p class="sub">Swingweight, length, lie and grip build-up for every club in the set, with the weight it takes to hit spec.</p></div>
+    <div class="bar">
+      <select id="buildSel" aria-label="Build"></select>
+      <button id="newB">New build</button><button id="dupB">Duplicate</button>
+      <span id="delWrap"><button id="delB" class="dng">Delete</button></span>
+    </div>
+  </div>
+</div></div>
+
+<div class="band" id="empty" style="padding-top:0"><div class="wrap panel empty">
+  <h2>No build open</h2>
+  <p>Start a new build to choose the clubs, or pick a saved build from the menu above.</p>
+  <button class="pri" id="newB2">Start a new build</button>
+</div></div>
+
+<div class="band" id="wiz" hidden style="padding-top:0"><div class="wrap panel">
+  <h2>New build: choose the clubs</h2>
+  <p class="note">Each club you pick is filled in with typical specs for its type, and every value stays editable afterwards. <span class="flag">Typical values, not a published standard</span> Lengths, head weights and lofts are industry-typical averages. 5-iron 61° and 7-iron 62° lies match Mitchell Golf. CPM shifts 10 per flex, per Mitchell Golf. Check the head and shaft makers' spec sheets.</p>
+  <div class="bar" style="margin-top:8px"><span class="note">Quick picks:</span>
+    <button data-pre="4i,5i,6i,7i,8i,9i,PW">4–PW</button><button data-pre="5i,6i,7i,8i,9i,PW,GW">5–GW</button><button data-pre="GW,SW,LW">Wedges</button><button data-pre="Driver,3W,5W,4H,5i,6i,7i,8i,9i,PW,GW,SW,LW">Full bag</button><button data-pre="">Clear</button></div>
+  <div id="wChips"></div>
+  <div class="wgrid">
+    <label>Customer / build name<input id="w_name" placeholder="e.g. J. Smith irons"></label>
+    <label>Target swingweight<select id="w_target"></select></label>
+    <label>Wedges (GW/SW/LW) target<select id="w_wedge"><option value="0">Same as set</option><option value="1">+1 point</option><option value="2" selected>+2 points</option><option value="3">+3 points</option></select></label>
+    <label>Iron &amp; hybrid shafts<select id="w_mat"><option value="steel">Steel</option><option value="graphite">Graphite</option></select></label>
+    <label>Iron &amp; hybrid shaft weight (g, raw)<input id="w_isg" type="number" step="0.5" value="120"></label>
+    <label>Wood shaft weight (g, raw)<input id="w_wsg" type="number" step="0.5" value="60"></label>
+    <label>Flex<select id="w_flex"><option>L</option><option>A</option><option>R</option><option selected>S</option><option>X</option></select></label>
+    <label>Length vs standard<select id="w_len"></select></label>
+    <label>Lie vs standard<select id="w_lie"></select></label>
+    <label>Grip weight (g)<input id="w_grip" type="number" step="0.5" value="50"></label>
+    <label>Grip core<select id="w_core"><option value="0.58">.580 round</option><option value="0.6" selected>.600 round</option></select></label>
+    <label>Shaft butt diameter<select id="w_butt"><option value="0.58">.580</option><option value="0.6" selected>.600</option><option value="0.62">.620</option></select></label>
+    <label>Desired grip size<select id="w_gsize"></select></label>
+    <p class="note" id="w_wrapNote" style="grid-column:1/-1;margin:0"></p>
+  </div>
+  <p class="note" id="wMsg"></p>
+  <div class="bar"><button class="pri" id="wGo">Create build</button><button id="wX">Cancel</button></div>
+</div></div>
+
+<div id="work">
+<div class="band" style="padding-top:0"><div class="wrap grid">
+  <div class="panel">
+    <div class="kpis" id="kpis"></div>
+    <div class="fig" id="fig"><svg id="svg"></svg></div>
+    <p class="note" id="figNote"></p>
+  </div>
+  <div class="panel spec" id="spec">
+    <h2>Build spec</h2>
+    <label>Customer / build<input id="s_name"></label>
+    <label>Target swingweight<select id="s_target"></select></label>
+    <label>Tolerance (± pts)<input id="s_tol" type="number" step="0.5"></label>
+    <h3>Grip &amp; tape (applies to every club)</h3>
+    <label>Grip weight (g)<input id="s_grip" type="number" step="0.5"></label>
+    <label>Grip core<select id="s_core"><option value="0.58">.580 round</option><option value="0.6" selected>.600 round</option></select></label>
+    <label>Shaft butt diameter<select id="s_butt"><option value="0.58">.580</option><option value="0.6" selected>.600</option><option value="0.62">.620</option></select></label>
+    <label>Desired grip size<select id="s_gsize"></select></label>
+    <label>Tape layers (incl. base)<input id="s_wraps" type="number" step="1"></label>
+    <p class="note" id="wrapNote" style="margin:2px 0 0"></p>
+    <label>Tape weight per wrap (g)<input id="s_gpw" type="number" step="0.1"></label>
+    <label>Ferrule weight (g)<input id="s_fer" type="number" step="0.1"></label>
+    <h3>Geometry (inches from butt / ground line)</h3>
+    <label>Head CG offset from club end<input id="s_hcg" type="number" step="0.1"></label>
+    <label>Shaft tip above ground line<input id="s_tip" type="number" step="0.1"></label>
+    <label>Ferrule above ground line<input id="s_ferh" type="number" step="0.1"></label>
+    <label>Grip CG from butt<input id="s_gcg" type="number" step="0.1"></label>
+    <label>Tape CG from butt<input id="s_tcg" type="number" step="0.1"></label>
+    <label>Calibration offset (pts)<input id="s_cal" type="number" step="0.1"></label>
+    <div class="bar" style="margin-top:8px"><button id="autoCal">Calibrate from measured</button></div>
+    <p class="note" id="calNote"></p>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <div class="top" style="margin-bottom:10px"><h2 style="margin:0">Components by club</h2>
+    <div class="bar"><button id="addC">Add club</button><button id="genS">Fill progression…</button></div></div>
+  <div id="genBox" class="panel" hidden style="margin-bottom:12px">
+    <div class="bar">
+      <label class="conf">From row 1, length step (in) <input id="g_len" type="number" step="0.125" value="0.5" style="width:80px"></label>
+      <label class="conf">Head weight step (g) <input id="g_hw" type="number" step="0.5" value="7" style="width:70px"></label>
+      <label class="conf">Lie step (°) <input id="g_lie" type="number" step="0.25" value="0.5" style="width:70px"></label>
+      <button class="pri" id="genGo">Apply to rows 2+</button><button id="genX">Cancel</button>
+    </div>
+    <p class="note">Industry-typical iron progressions: ½″ length, ~7 g head weight, ~½–1° lie between clubs. Check against your head manufacturer's spec.</p>
+  </div>
+  <div class="scroll"><table id="tbl"></table></div>
+  <p class="note">Shaft g and length are the <i>uncut</i> raw values; the tool trims them to the installed length. Blank measured SW is fine. Grip g per club overrides the set grip weight.</p>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <h2>Corrections to hit spec</h2>
+  <div class="fixes" id="fixes"></div>
+</div></div>
+
+</div>
+<div class="band" style="padding-top:0"><div class="wrap">
+  <details open><summary>Save, export and import</summary>
+    <p class="note">Builds save automatically in this browser. To move them or keep a backup, copy the JSON below or load a file.</p>
+    <div class="bar"><button id="expAll">Show all builds as JSON</button><button id="copyJ">Copy</button>
+      <label class="conf">Import file <input type="file" id="impF" accept=".json,application/json"></label>
+      <button id="impT">Import pasted JSON</button><span id="impMsg" class="note"></span></div>
+    <textarea id="json" spellcheck="false" style="margin-top:8px"></textarea>
+  </details>
+  <details open id="defsWrap"><summary>Definitions and standards for every metric</summary>
+    <p class="note">Each <span class="q" style="display:inline-grid">?</span> in the table and spec panel opens its entry here. Standards are quoted from GolfWorks and Mitchell Golf documents. Brampton Technology's site sells epoxy, solvent and tapes and publishes no build standards, so nothing is cited from it. <span class="none">No standard found</span> marks metrics none of the three sources define.</p>
+    <div id="defs" style="max-width:900px"></div>
+  </details>
+  <details><summary>How it calculates, assumptions and sources</summary>
+    <div style="max-width:880px">
+    <p><b>Swingweight.</b> Each component's moment about a fulcrum 14″ from the butt: <code>M = Σ m·(x − 14)</code>, in gram-inches. Converted to inch-ounces (÷28.3495) and placed on the Lorythmic scale at 1.75 in-oz per point, with D0 = 214 in-oz (A0 = 161.5, so each letter is 17.5 in-oz). This is how a 14″ swingweight scale works; the scale itself is the reference.<span class="flag">D0 constant from industry texts, not verified against a primary source this session</span></p>
+    <p><b>Component positions (x, inches from butt).</b> Head and lead tape at <i>length − head CG offset</i> (default 0: the head's CG projects onto the shaft axis close to where length is measured, per the USGA 60° method). Tip weight at the shaft tip. Ferrule at its height above the ground line. Grip and tape at their CG from the butt. Shaft weight is scaled linearly from raw to installed length, CG at the balance % of installed length.<span class="flag">assumptions: shafts are not uniform, so trimming and CG are approximate</span></p>
+    <p><b>Corrections.</b> The gram figure is exact for the model: <code>Δg = ΔSW × 1.75 × 28.3495 ÷ (x − 14)</code> at each location. Shown next to GolfWorks' published keys: 2 g per point and ½″ length ≈ 3 points (GolfWorks VSWC scale instructions). The 4–5 g of grip per point figure has no source here.<span class="flag">grip figure unsourced</span></p>
+    <p><b>Calibration.</b> Enter measured SW for any clubs you've weighed dry-assembled; "Calibrate from measured" sets the offset to the mean difference so the model matches your scale.</p>
+    <p><b>Lie.</b> Bend = spec lie − head's stock lie. Mitchell Golf states a ~3° lie bend changes swingweight about 1 point; that is shown on each correction card, not added to the model, so re-check on the scale after bending. A suggested length-based lie offset uses 1° per ½″ vs the head's standard length.<span class="flag">rule of thumb: common fitting guidance, no primary source</span></p>
+    <p><b>Grip size.</b> GolfWorks: 1/32″ oversize = .600 core + 3 layers, or .580 core + 2 layers, of 2″ double-coated tape. Read with one base layer for a standard install, that is 2 extra layers per 1/32″ (1/64″ per layer), and a .580 core counts as one layer larger than a .600. Layers = 1 + size (in 64ths) − (butt − core)/.020.<span class="flag">1/64″ per layer, the one-base-layer reading and the butt/core step are inferred from GolfWorks, not stated; size names (midsize +1/16″, jumbo +1/8″) are common usage, not a standard</span></p>
+    <p class="note">References: USGA Equipment Rules, Part 2 §1c and Appendix II (club length measurement, 60° plane), usga.org. Ralph Maltby, <i>Golf Club Design, Fitting, Alteration &amp; Repair</i> (swingweight chapter). GolfWorks swingweight scale instructions (golfworks.com, VSWC.pdf). Values not independently re-checked this session are flagged above.</p>
+    </div>
+  </details>
+</div></div>
+
+<script>
+{
+const K='cbc.builds.v1';
+const LET='ABCDEFG';
+const r1=x=>Math.round(x*10)/10, r2=x=>Math.round(x*100)/100;
+function swIdx(s){const m=String(s||'').trim().toUpperCase().match(/^([A-G])\s*(-?\d+(\.\d+)?)$/);return m?LET.indexOf(m[1])*10+parseFloat(m[2]):null}
+function swStr(i){if(i==null||isNaN(i))return '–';const L=Math.floor(i/10),n=i-L*10;if(L<0||L>6)return r1(i)+'';return LET[L]+(Math.abs(n-Math.round(n))<.05?Math.round(n):r1(n).toFixed(1))}
+const inozToIdx=v=>30+(v-214)/1.75;
+const PTG=1.75*28.3495; // g·in per SW point
+const COLS=[
+ ['name','Club','t'],['len','Length″'],['head','Head g'],['hcg','Head CG off″'],['shaftG','Shaft g raw'],['shaftL','Shaft raw″'],['bp','Balance %'],['cpm','CPM'],
+ ['loft','Loft°'],['lie','Lie° spec'],['lieStd','Head lie°'],['lenStd','Head std len″'],['tipW','Tip wt g'],['lead','Lead tape g'],['grip','Grip g'],['tgt','Target SW','s'],['meas','Measured SW','t']];
+function club(n,len,head,loft,lie){return{name:n,len,head,shaftG:125,shaftL:41,bp:50,cpm:'',loft,lie,lieStd:lie,lenStd:len,tipW:0,lead:0,grip:'',meas:''}}
+// Typical specs: [length", head g, loft°, lie°, type]. Typical values only; check head and shaft makers' specs.
+const TYP={Driver:[45.5,200,10.5,58,'W'],'3W':[43,215,15,58.5,'W'],'5W':[42.5,220,18,59,'W'],'7W':[42,225,21,59.5,'W'],
+ '2H':[40.5,230,17,59.5,'H'],'3H':[40,235,19,60,'H'],'4H':[39.5,240,22,60.5,'H'],'5H':[39,245,25,61,'H'],
+ '2i':[39.5,232,17,59.5,'I'],'3i':[39,239,20,60,'I'],'4i':[38.5,246,23,60.5,'I'],'5i':[38,253,26,61,'I'],'6i':[37.5,260,29,61.5,'I'],'7i':[37,267,33,62,'I'],'8i':[36.5,274,37,62.5,'I'],'9i':[36,281,41,63,'I'],
+ PW:[35.75,288,45,63.5,'I'],GW:[35.5,292,50,64,'E'],SW:[35.25,296,54,64,'E'],LW:[35,298,58,64,'E'],Putter:[34,350,3,70,'P']};
+const GROUPS=[['Woods',['Driver','3W','5W','7W']],['Hybrids',['2H','3H','4H','5H']],['Irons',['2i','3i','4i','5i','6i','7i','8i','9i','PW']],['Wedges',['GW','SW','LW']],['Putter',['Putter']]];
+const ORDER=Object.keys(TYP),FLEX={L:-30,A:-20,R:-10,S:0,X:10};
+const WCPM={Driver:250,'3W':260,'5W':265,'7W':270};
+function club(n,o){o=o||{};const t=TYP[n]||TYP['7i'],k=t[4],adj=num(o.len),la=num(o.lie),gr=o.mat==='graphite',fx=FLEX[o.flex||'S']||0;
+ const ii=ORDER.indexOf('5i'),pos=ORDER.indexOf(n);
+ let sg,sl,bp,cpm;
+ if(k==='P'){return{name:n,len:t[0],head:t[1],shaftG:120,shaftL:38,bp:50,cpm:'',loft:t[2],lie:t[3],lieStd:t[3],lenStd:t[0],tipW:0,lead:0,grip:'65',tgt:'none',meas:'',hcg:''}}
+ if(k==='W'){sg=o.wsg?num(o.wsg):60;sl=46;bp=53;cpm=WCPM[n]}
+ else if(k==='H'){sg=o.isg?num(o.isg):gr?85:110;sl=42;bp=51;cpm=275+4*(+n[0]-2)}
+ else{sg=o.isg?num(o.isg):gr?85:120;sl=41;bp=gr?51:50;cpm=(gr?290:300)+4*(pos-ii)}
+ return{name:n,len:r2(t[0]+adj),head:t[1],shaftG:sg,shaftL:sl,bp,cpm:cpm+fx,loft:t[2],lie:r2(t[3]+la),lieStd:t[3],lenStd:t[0],tipW:0,lead:0,grip:'',tgt:'',meas:'',hcg:n==='Driver'?1.2:k==='W'?0.5:k==='H'?0.3:''}}
+function newBuild(names,o){const tg=o.target||'D2',ti=swIdx(tg),wb=num(o.wedge);
+ return{id:'b'+Date.now(),name:o.name||'New build',target:tg,tol:0.5,grip:num(o.grip)||50,core:o.core||'0.6',butt:o.butt||'0.6',gsize:o.gsize||'0',wraps:wrapsFor(o.core||.6,o.butt||.6,o.gsize||0).w,gpw:1.6,fer:1.2,hcg:0,tip:1.5,ferh:2.5,gcg:4.6,tcg:5.25,cal:0,
+  clubs:ORDER.filter(n=>names.includes(n)).map(n=>{const c=club(n,o);if(TYP[n][4]==='P')return c;c.tgt=fmtT(ti+(TYP[n][4]==='E'?wb:0));c.grip=String(num(o.grip)||50);return c})}}
+const STEP={hcg:0.1,len:0.125,lenStd:0.125,head:0.5,shaftG:0.5,shaftL:0.25,bp:0.5,cpm:1,loft:0.5,lie:0.25,lieStd:0.25,tipW:0.5,lead:0.5,grip:0.5};
+const fmtT=i=>{const L=Math.floor(i/10+1e-9);return LET[L]+String(r2(i-L*10))};
+const GS=[[-1,'Undersize (−1/64″)'],[0,'Standard'],[1,'+1/64″'],[2,'+1/32″'],[3,'+3/64″'],[4,'Midsize (+1/16″)'],[6,'+3/32″'],[8,'Jumbo (+1/8″)']];
+const gOff=(core,butt)=>Math.round((num(butt||.6)-num(core||.6))/0.02);
+function wrapsFor(core,butt,g){const need=1+num(g)-gOff(core,butt),w=Math.max(1,need);return{w,got:w-1+gOff(core,butt),need}}
+const sz64=n=>n===0?'Std':(n>0?'+':'−')+(Math.abs(n)%4===0?Math.abs(n)/4+'/16':Math.abs(n)%2===0?Math.abs(n)/2+'/32':Math.abs(n)+'/64')+'″';
+function wrapMsg(core,butt,g){const r=wrapsFor(core,butt,g),gl=GS.find(x=>x[0]==g);let m=`${r.w} layer${r.w>1?'s':''} of 2″ two-way tape (1 base + ${r.w-1} build-up) for ${gl?gl[1]:sz64(+g)}.`;
+ if(r.got!==+g)m+=` This core on this butt can only reach ${sz64(r.got)}: use a larger-core grip (e.g. .600 or .620) or a grip model made smaller.`;
+ if(r.w-1>4)m+=' That is a lot of tape: a midsize or jumbo grip model is usually the better choice.';return m}
+const gsOpts=v=>GS.map(([n,l])=>`<option value="${n}"${String(n)===String(v)?' selected':''}>${l}</option>`).join('');
+const SWO=[];for(let i=80;i<=240;i++)SWO.push(fmtT(i/4));
+const swOpts=(v,blank)=>(blank?`<option value="">${blank}</option><option value="none"${v==='none'?' selected':''}>None</option>`:'')+SWO.concat(v&&!SWO.includes(v)?[v]:[]).map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
+let builds=[],cur;
+try{builds=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
+cur=null;
+const B=()=>builds.find(b=>b.id===cur);
+function save(){try{localStorage.setItem(K,JSON.stringify(builds));localStorage.setItem(K+'.cur',cur)}catch(e){}}
+const $=id=>document.getElementById(id);
+const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
+
+function calc(b,c){
+ const L=num(c.len),gripG=c.grip===''||c.grip==null?num(b.grip):num(c.grip);
+ const inst=Math.max(0,L-num(b.tip)),rawL=num(c.shaftL)||inst,sg=num(c.shaftG)*Math.min(1,inst/rawL),scg=inst*num(c.bp||50)/100;
+ const xh=L-(c.hcg===''||c.hcg==null?num(b.hcg):num(c.hcg)),xt=L-num(b.tip),xf=L-num(b.ferh),tape=num(b.wraps)*num(b.gpw);
+ const parts=[['Head',num(c.head),xh],['Lead tape',num(c.lead),xh],['Tip weight',num(c.tipW),xt],['Ferrule',num(b.fer),xf],['Shaft',sg,scg],['Grip',gripG,num(b.gcg)],['Tape',tape,num(b.tcg)]];
+ const M=parts.reduce((s,[,m,x])=>s+m*(x-14),0);
+ const idx=inozToIdx(M/28.3495)+num(b.cal);
+ const total=parts.reduce((s,[,m])=>s+m,0);
+ const t=c.tgt==='none'?null:swIdx(c.tgt||b.target),d=t==null?null:t-idx;
+ const lieBend=num(c.lie)-num(c.lieStd),lenDelta=L-num(c.lenStd||L);
+ return{t,L,idx,M,total,d,xh,xt,parts,sg,inst,gripG,lieBend,lenDelta,lieSug:lenDelta*2,meas:swIdx(c.meas),dia:(num(b.wraps)-1+gOff(b.core,b.butt))/64};
+}
+function cls(d,tol){return d==null?'':Math.abs(d)<=tol?'ok':d>0?'lo':'hi'}
+
+
+const S={vswc:['GolfWorks swingweight scale instructions (VSWC)','https://www.golfworks.com/content/PDFs/Tool_Instructions/VSWC.pdf'],
+ dig:['GolfWorks digital swingweight scale manual (GM1048)','https://www.golfworks.com/content/PDFs/Tool_Instructions/GM1048.pdf'],
+ freqm:['GolfWorks frequency analyzer manual (GM1018)','https://www.golfworks.com/content/PDFs/Tool_Instructions/GM1018.pdf'],
+ faq:['GolfWorks technical FAQ','https://www.golfworks.com/faq-frequent-technical-questions/a/5/'],
+ ironf:['GolfWorks iron frequency chart','https://www.golfworks.com/iron-frequency-chart/'],
+ flexr:['GolfWorks frequency flex range charts','https://www.golfworks.com/frequency-flex-range-charts/'],
+ ang:['Mitchell Golf, Measuring & Adjusting Golf Club Angles','https://www.mitchellgolf.com/wp-content/uploads/2017/05/Measuring_Adjusting_Golf_Club_Angles.pdf'],
+ bend:['Mitchell Golf, measuring & bending brochure','https://www.mitchellgolf.com/wp-content/uploads/2017/05/measuring-bending.pdf'],
+ ll:['Mitchell Golf, What is loft and lie','https://www.mitchellgolf.com/what-is-loft-and-lie/'],
+ loft:['Mitchell Golf, golf club loft chart','https://www.mitchellgolf.com/golf-club-loft-chart/'],
+ mfreq:['Mitchell Golf, Shaft frequency for shaft matching','https://www.mitchellgolf.com/shaft-frequency-an-absolute-measurement-for-shaft-matching/'],
+ sws:['Mitchell Golf TourGauge swingweight scale instructions','https://www.mitchellgolf.com/wp-content/uploads/2017/05/TGSWS-INS.pdf'],
+ tait:['Golfdom, Sept 1956 (swingweight scale history), MSU archive','https://archive.lib.msu.edu/tic/golfd/article/1956sep21.pdf']};
+const NONE='<span class="none">No standard found</span> in GolfWorks, Mitchell or Brampton material. ';
+const DEF=[
+ ['sw','Swingweight (SW)','The club\'s balance about a fulcrum 14″ from the grip end, read on a letter-number scale (C8, D2…). It is a balance reading, not total weight: a heavier grip raises total weight but lowers SW.','Scale is "built on a 14″ fulcrum" and reads C-8, D-4 etc. directly (GolfWorks). "Any increase in grip weight will cause the balance reading to become lighter even though the gross weight increases" (Golfdom 1956). The D0 = 214 in-oz anchor used in this tool\'s math is <span class="none">not stated</span> in any of these sources; calibrate against your scale.',['vswc','dig','tait']],
+ ['target','Target swingweight / to target','The swingweight the customer is being built to; "to target" is points to add (+) or remove (−).','Sets were traditionally matched to one balance value (D-0, D-2, D-4 steps; Golfdom 1956). GolfWorks notes wedges are often built heavier by design. No single standard target.',['tait','faq']],
+ ['tgt','Per-club target SW','Overrides the set target for one club; blank (Set) uses the build target. Typically used to build wedges heavier.','GolfWorks notes wedges are often heavier in swingweight by design. The +1 to +3 point wedge option in New build is a common choice, <span class="none">not a published standard</span>.',['faq']],
+ ['putter','Putter','Autofilled at 34″, 350 g head, 3° loft, 70° lie, 65 g grip, target None.','Putter loft typically 1.5°–4.5° (Mitchell). Length, head weight, lie and grip are <span class="none">typical values, not a standard</span>. Putters are usually fitted by feel, length and head weight rather than built to the iron swingweight, and they read far off the iron scale, so the putter is left out of targets and the set average unless you pick a target for it.',['loft']],
+ ['tol','Tolerance','Allowed ± points around target before a club is flagged.',NONE+'GolfWorks\' digital scale resolves 1/3 point, so ±0.5 is a practical floor.',['dig']],
+ ['len','Club length','Overall playing length of the assembled club.','"The traditional standard for measuring length is simply defined as that distance from the back of the heel to the top of the grip cap" (GolfWorks). Changing length affects "total weight, swingweight, shaft flex, and lie." "Increasing club length 1/2″ will increase swingweight by 3 points" (GolfWorks VSWC). USGA\'s 60° method differs; not fetched here.',['faq','vswc']],
+ ['lenStd','Head standard length','The length the head maker designed the head\'s weight and lie around. Used to flag length changes vs stock.',NONE+'Use the head maker\'s spec sheet.',[]],
+ ['head','Head weight','Weight of the bare head (g). The main swingweight lever.','"A swingweight point is equal to 2 grams" at the head (GolfWorks VSWC). GolfWorks\' digital scale accepts clubs from 326 g to 538 g total.',['vswc','dig']],
+ ['shaftG','Shaft weight (raw)','Uncut shaft weight from the maker. The tool trims it linearly to installed length.','"Changing from a heavy shaft to a lighter shaft will decrease swingweight" (GolfWorks VSWC). No standard trim-weight formula.',['vswc']],
+ ['shaftL','Shaft raw length','Uncut shaft length as shipped.',NONE+'Follow the shaft maker\'s trim chart.',[]],
+ ['bp','Shaft balance point','Where the raw shaft balances, as % of its length from the butt. Counterbalanced shafts sit nearer the butt.',NONE,[]],
+ ['cpm','Frequency (CPM)','Shaft stiffness measured as vibration cycles per minute with the butt clamped. Higher CPM = stiffer.','"The higher the CPM, the stiffer the shaft"; "typically there will be 10 cycles between shaft flexes"; "there is no flex standard in the golf industry"; a matched set has "uniform increments between each club" (Mitchell). GolfWorks analyzer: clamp the butt, "twang", average 2–3 readings. Per-club slope varies by shaft model (GolfWorks iron chart); flex ranges are charted from 1,100+ shafts (GolfWorks).',['mfreq','freqm','ironf','flexr']],
+ ['loft','Loft','Angle of the face relative to the shaft.','Iron loft is "the angle from the face plane to the centerline of the hosel or shaft" (GolfWorks). "There is no universal industry standard for golf club loft"; tolerance "±1° to ±2°"; typical 7-iron 33°–37°, PW 44°–48° (Mitchell). "1 degree more loft = 1 degree more bounce" (Mitchell).',['faq','loft','ang']],
+ ['lie','Lie (spec)','Angle between the shaft and the sole/ground line at address, as the customer was fitted.','"There are no industry standards for lie angles"; maker tolerance "generally +/− 1-degree" (Mitchell). Four makers\' 5-irons ranged 61.0°–62° (Mitchell). GolfWorks warns progressive 1° steps make short irons too upright and long irons too flat.',['bend','ang','faq']],
+ ['lieStd','Head stock lie','The lie the head ships at; bend = spec − stock.','Measure on a loft/lie machine; heads vary ±1° from catalog (Mitchell).',['bend']],
+ ['bend','Lie bend','Degrees to bend to reach spec (+ upright, − flat).','"The common industry answer is 2 degrees"; friendlier hosels "bend 3–4 degrees", some up to 6°; zinc "should not be bent"; cast titanium not bendable (Mitchell). A ~3° flatter lie changes swingweight about 1 point (Mitchell). The two Mitchell documents give slightly different limits.',['ang','bend','ll']],
+ ['tipW','Tip weight','Weight inserted in the shaft tip, sitting low in the hosel.',NONE+'Its swingweight effect is computed from position.',[]],
+ ['lead','Lead tape','Adhesive lead strip on the head for fine swingweight tuning.','GolfWorks: added weight "will change the playability… wherever you put the weight." Effect ≈ head weight: 2 g per point (VSWC key). Brampton sells 5 and 10 mil rolls but publishes no spec.',['faq','vswc']],
+ ['grip','Grip weight','Installed grip weight (g). Heavier grip lowers SW and raises total weight.','Heavier grip lowers balance reading (Golfdom 1956). "You will lose one swingweight point by changing from a standard grip to 1/32 inch oversize" (GolfWorks). A grams-per-point figure for grips is <span class="none">not stated</span>; the tool computes it.',['tait','faq']],
+ ['core','Grip core','Inside diameter of the grip (.580 or .600 round). A smaller core on the same butt stretches the grip larger.','For 1/32″ oversize: ".580 core grip and 2 layers… or .600 core grip and 3 layers of 2-inch double coated tape" (GolfWorks), so a .580 core acts about one tape layer larger than a .600.',['faq']],
+ ['butt','Shaft butt diameter','Outside diameter of the shaft butt. Steel irons are commonly .600; graphite and some shafts are .580 or .620.',NONE+'The .020″ ≈ one tape layer step is inferred from the GolfWorks core example, not stated. Measure your butts.',[]],
+ ['gsize','Desired grip size','Finished grip diameter relative to a standard install.','"You will lose one swingweight point by changing from a standard grip to 1/32 inch oversize"; too large tends to leave it right, too small to hook (GolfWorks). Midsize = +1/16″ and jumbo = +1/8″ are <span class="none">common usage, not a published standard</span>.',['faq']],
+ ['wraps','Tape layers','Total layers of 2″ two-way tape under the grip, including the one base layer. Autofilled from core, butt and size; editable.','GolfWorks: 1/32″ oversize = .600 core + 3 layers or .580 core + 2 layers. Read as 1 base layer + 1/64″ per extra layer. That reading is <span class="none">inferred, not stated</span>.',['faq']],
+ ['dia','Grip size','Resulting finished size vs standard, from core, butt and tape layers.','Derived from the GolfWorks layer example above.',['faq']],
+ ['fer','Ferrule','Plastic trim ring at the top of the hosel.',NONE,[]],
+ ['total','Total (dead) weight','Sum of all component weights.','Read on the scale\'s total-weight cradle in ounces or grams (Mitchell); 1 oz = 28.35 g (GolfWorks).',['sws','vswc']],
+ ['meas','Measured SW','What your scale reads on the assembled (or dry-fit) club. Used to calibrate the model.','Scale must be level; "for each 1/8″ that the scale is off level… one swingweight point" (GolfWorks). Without a grip, use the grip-cap compensator (GolfWorks digital).',['vswc','dig']],
+ ['hcg','Head CG offset','Where the head\'s mass acts along the shaft, inches back from the club end. Set value applies to every club; the per-club column overrides it (blank = set value). New builds default the driver to 1.2″, fairways to 0.5″ and hybrids to 0.3″ because their large heads sit behind the measuring point.',NONE+'Model assumption; calibrate against your scale.',[]],
+ ['tip','Shaft tip height','Distance from the ground line up to the shaft tip in the hosel.',NONE+'Depends on hosel bore depth.',[]],
+ ['ferh','Ferrule height','Distance from ground line to the ferrule.',NONE,[]],
+ ['gcg','Grip CG','Grip balance point from the butt.',NONE+'Model assumption.',[]],
+ ['tcg','Tape CG','Center of the build-up tape from the butt.',NONE+'Model assumption.',[]],
+ ['cal','Calibration offset','Points added to every calculated SW so the model matches your scale.','Scale calibration itself: GolfWorks digital scale checks to "500 grams ± 0.2 gram".',['dig']],
+ ['name','Club','Club label (4i, PW…).','',[]]];
+const q=k=>`<a class="q" href="#def-${k}" data-def="${k}" aria-label="Definition">?</a>`;
+function renderDefs(){$('defs').innerHTML=DEF.filter(d=>d[0]!=='name').map(([k,t,d,st,src])=>`<details id="def-${k}"><summary>${t}</summary><p>${d}</p>${st?`<p class="std">${st}</p>`:''}${src.length?`<p class="src">Sources: ${src.map(x=>`<a href="${S[x][1]}" target="_blank" rel="noopener">${S[x][0]}</a>`).join(' · ')}</p>`:''}</details>`).join('')}
+document.addEventListener('click',e=>{const a=e.target.closest('a.q');if(!a)return;e.preventDefault();const d=$('def-'+a.dataset.def);if(!d)return;$('defsWrap').open=true;d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})});
+function renderSel(){$('buildSel').innerHTML='<option value="">Select a saved build…</option>'+builds.map(b=>`<option value="${b.id}">${esc(b.name||'Untitled')}</option>`).join('');$('buildSel').value=cur||''}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const SP=['name','target','tol','grip','core','butt','gsize','wraps','gpw','fer','hcg','tip','ferh','gcg','tcg','cal'];
+function renderSpec(){const b=B();$('s_target').innerHTML=swOpts(b.target);$('s_gsize').innerHTML=gsOpts(b.gsize??0);if(b.core==null){b.core=0.6;b.butt=0.6;b.gsize=0}SP.forEach(k=>$('s_'+k).value=b[k]??'')}
+function renderTable(){const b=B();
+ let h='<thead><tr>'+COLS.map(c=>`<th>${c[1]}${q(c[0])}</th>`).join('')+`<th class="grp">Total g${q('total')}</th><th>SW${q('sw')}</th><th>To target${q('target')}</th><th>Lie bend${q('bend')}</th><th>Grip +dia″${q('dia')}</th><th></th></tr></thead><tbody>`;
+ b.clubs.forEach((c,i)=>{h+='<tr>'+COLS.map(([k,,t])=>t==='s'?`<td><select data-i="${i}" data-k="${k}" aria-label="target ${i+1}">${swOpts(c[k]||'','Set')}</select></td>`:`<td><input class="${k==='name'?'nm':''}" data-i="${i}" data-k="${k}" ${t?'':`type="number" step="${STEP[k]||1}" inputmode="decimal"`} value="${esc(c[k]??'')}" aria-label="${k} ${i+1}"></td>`).join('')+
+  `<td class="out grp" id="o_t${i}"></td><td class="out" id="o_s${i}"></td><td class="out" id="o_d${i}"></td><td class="out" id="o_l${i}"></td><td class="out" id="o_g${i}"></td><td><button data-del="${i}" aria-label="Remove club" style="min-height:30px;padding:2px 8px">×</button></td></tr>`});
+ $('tbl').innerHTML=h+'</tbody>';
+}
+function renderOut(){const b=B();if(!b)return;$('wrapNote').textContent=wrapMsg(b.core,b.butt,b.gsize)+(num(b.wraps)!==wrapsFor(b.core,b.butt,b.gsize).w?' (Layers edited by hand: '+b.wraps+'.)':'');const tol=num(b.tol);
+ const R=b.clubs.map(c=>calc(b,c));
+ R.forEach((r,i)=>{const c=cls(r.d,tol);
+  $('o_t'+i).textContent=r1(r.total);
+  const s=$('o_s'+i);s.textContent=swStr(r.idx);s.className='out '+c;
+  const d=$('o_d'+i);d.textContent=r.d==null?'–':(r.d>0?'+':'')+r1(r.d)+' pts';d.className='out '+c;
+  $('o_l'+i).textContent=(r.lieBend>0?'+':'')+r2(r.lieBend)+'°'+(r.lieBend? (r.lieBend>0?' up':' flat'):'');
+  $('o_g'+i).textContent=sz64(Math.round(r.dia*64));
+ });
+ const t=swIdx(b.target),inS=R.filter(r=>r.d!=null&&Math.abs(r.d)<=tol).length;
+ const RT=R.filter(r=>r.t!=null),sws=(RT.length?RT:R).map(r=>r.idx),spread=sws.length?Math.max(...sws)-Math.min(...sws):0;
+ const tot=R.reduce((s,r)=>s+Math.max(0,r.d||0),0);
+ $('kpis').innerHTML=[[inS+' / '+R.filter(r=>r.d!=null).length,'clubs within ±'+tol+' of target'],[r1(spread)+' pts','swingweight spread'],[R.length?swStr(sws.reduce((a,v)=>a+v,0)/sws.length):'–','set average'],[sz64(Math.round((num(b.wraps)-1+gOff(b.core,b.butt))))+' grip',b.wraps+' tape layers incl. base']]
+  .map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+ draw(R,t,tol,b);renderFixes(R,b,tol);
+ const ms=R.filter(r=>r.meas!=null);
+ $('calNote').textContent=ms.length?`${ms.length} measured club(s): model differs by ${r1(ms.reduce((s,r)=>s+(r.meas-(r.idx-num(b.cal))),0)/ms.length)} pts before offset.`:'Enter a measured SW in the table to calibrate.';
+}
+function draw(R,t,tol,b){const s=$('svg'),W=s.clientWidth,H=s.clientHeight;if(!W||!R.length){s.innerHTML='';return}
+ const ml=48,mr=16,mt=18,mb=34,vals=(R.some(r=>r.t!=null)?R.filter(r=>r.t!=null):R).map(r=>r.idx).concat(R.filter(r=>r.t!=null).flatMap(r=>[r.t-tol-2,r.t+tol+2])).concat(R.filter(r=>r.meas!=null).map(r=>r.meas));
+ let lo=Math.floor(Math.min(...vals)-1),hi=Math.ceil(Math.max(...vals)+1);
+ const y=v=>mt+(hi-Math.max(lo,Math.min(hi,v)))/(hi-lo)*(H-mt-mb),step=(W-ml-mr)/R.length,x=i=>ml+step*(i+.5);
+ let g='';const tk=Math.max(1,Math.ceil((hi-lo)/7));
+ for(let v=lo;v<=hi;v+=tk)g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ln)"/><text x="${ml-8}" y="${y(v)+4}" text-anchor="end">${swStr(v)}</text>`;
+ R.forEach((r,i)=>{if(r.t==null)return;const x0=ml+step*i+1,w=step-2;g+=`<rect x="${x0}" width="${w}" y="${y(r.t+tol)}" height="${Math.max(2,y(r.t-tol)-y(r.t+tol))}" fill="var(--band)"/><line x1="${x0}" x2="${x0+w}" y1="${y(r.t)}" y2="${y(r.t)}" stroke="var(--gr)" stroke-dasharray="4 4"/>`});
+ g+=`<text x="${W-mr}" y="${mt+10}" text-anchor="end" style="fill:var(--gr);font-weight:600">shaded: target ± ${tol}</text>`;
+ R.forEach((r,i)=>{const c=cls(r.d,tol),col=c==='ok'?'var(--gr)':c==='hi'?'var(--rd)':'var(--br)',X=x(i);
+  if(r.t!=null&&c!=='ok')g+=`<line x1="${X}" x2="${X}" y1="${y(r.idx)}" y2="${y(r.t)+(r.d>0?6:-6)}" stroke="${col}" stroke-width="2" marker-end="url(#ar${c})"/>`;
+  if(r.meas!=null)g+=`<rect x="${X-6}" y="${y(r.meas)-6}" width="12" height="12" fill="none" stroke="var(--ink)" stroke-width="1.5" transform="rotate(45 ${X} ${y(r.meas)})"/>`;
+  g+=`<circle cx="${X}" cy="${y(r.idx)}" r="${Math.min(9,step/4)}" fill="${col}"/>`;
+  if(step>44||i%2===0)g+=`<text x="${X}" y="${H-12}" text-anchor="middle" style="fill:var(--ink)">${esc(b.clubs[i].name)}</text>`;
+  if(step>52)g+=`<text x="${X+12}" y="${y(r.idx)+4}">${swStr(r.idx)}</text>`;});
+ const mk=c=>`<marker id="ar${c}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c==='hi'?'var(--rd)':'var(--br)'}"/></marker>`;
+ s.innerHTML=`<defs>${mk('hi')}${mk('lo')}</defs>`+g;
+ $('figNote').textContent='Dots: calculated swingweight (green in spec, brass light, red heavy). Arrows: the move to target. Diamonds: your measured readings.';
+}
+function renderFixes(R,b,tol){
+ $('fixes').innerHTML=R.map((r,i)=>{const c=b.clubs[i];if(r.d==null)return '';
+  const dM=r.d*PTG,hd=dM/(r.xh-14),tw=dM/(r.xt-14),gr=-dM/(14-num(b.gcg)),cw=-dM/(14-1);
+  const ok=Math.abs(r.d)<=tol;let li=[];
+  if(ok)li.push('In spec. No weight change needed.');
+  else if(r.d>0){li.push(`Add <b>${r1(hd)} g</b> lead tape / head weight (GolfWorks key: ${r1(r.d*2)} g)`);li.push(`or <b>${r1(tw)} g</b> tip weight in the shaft`);li.push(`or a <b>${r1(-gr)} g</b> lighter grip`);}
+  else{li.push(`Remove <b>${r1(-hd)} g</b> from the head (sole weight / grind / swap)`);li.push(`or a <b>${r1(gr)} g</b> heavier grip (rule of thumb ~${r1(-r.d*4.5)} g)`);li.push(`or <b>${r1(cw)} g</b> counterweight ~1″ into the butt`);}
+  li.push(`±½″ length here ≈ ${r1(0.5*(num(c.head)+num(c.lead))/PTG)} pts (GolfWorks key: 3)`);
+  if(Math.abs(r.lieBend)>0)li.push(`Bend lie ${r2(Math.abs(r.lieBend))}° ${r.lieBend>0?'upright':'flat'} (≈${r1(Math.abs(r.lieBend)/3)} SW pt per Mitchell; re-check)`+(Math.abs(r.lieBend)>2?' <span class="hi">(over 2°: check hosel/material limit)</span>':''));
+  if(Math.abs(r.lenDelta)>0)li.push(`${r.lenDelta>0?'+':''}${r2(r.lenDelta)}″ vs head std length; rule-of-thumb lie ${r.lieSug>0?'+':''}${r2(r.lieSug)}°`);
+  return `<div class="fix"><span class="tag ${cls(r.d,tol)}">${swStr(r.idx)} → ${fmtT(r.t)}</span><b>${esc(c.name)}</b> <span class="note">${r1(r.total)} g · shaft ${r1(r.sg)} g @ ${r2(r.inst)}″</span><ul>${li.map(x=>'<li>'+x+'</li>').join('')}</ul></div>`}).join('')||'<p class="note">Add clubs to see corrections.</p>';
+}
+function all(){renderSel();const has=!!B();$('work').hidden=!has;$('empty').hidden=has||!$('wiz').hidden;if(has){$('wiz').hidden=true;renderSpec();renderTable();renderOut()}save()}
+
+SP.forEach(k=>$('s_'+k).addEventListener('input',e=>{const b=B();if(!b)return;if(k==='grip'){const o=String(b.grip),nv=e.target.value;b.clubs.forEach(c=>{if(c.tgt!=='none'&&(c.grip===''||c.grip==null||String(c.grip)===o))c.grip=nv});setTimeout(renderTable)}if(k==='target'){const o=swIdx(b.target),n=swIdx(e.target.value);if(o!=null&&n!=null)b.clubs.forEach(c=>{const t=swIdx(c.tgt);if(t!=null&&c.tgt!=='none')c.tgt=fmtT(t+n-o)});renderTable()}b[k]=['name','target'].includes(k)?e.target.value:e.target.value===''?'':num(e.target.value);if(k==='name')renderSel();if(['core','butt','gsize'].includes(k)){b.wraps=wrapsFor(b.core,b.butt,b.gsize).w;$('s_wraps').value=b.wraps}renderOut();save()}));
+$('tbl').addEventListener('input',e=>{const el=e.target;if(!el.dataset.k)return;const c=B().clubs[+el.dataset.i],k=el.dataset.k;c[k]=['name','meas','grip','cpm','tgt','hcg'].includes(k)?el.value:num(el.value);renderOut();save()});
+$('tbl').addEventListener('click',e=>{const d=e.target.dataset.del;if(d==null)return;B().clubs.splice(+d,1);renderTable();renderOut();save()});
+$('addC').onclick=()=>{const b=B(),l=b.clubs[b.clubs.length-1];const n=l?{...l,name:'',len:r2(l.len-0.5),lenStd:r2(num(l.lenStd)-0.5),head:l.head+7,meas:''}:club('7i');b.clubs.push(n);renderTable();renderOut();save()};
+$('genS').onclick=()=>$('genBox').hidden=false;$('genX').onclick=()=>$('genBox').hidden=true;
+$('genGo').onclick=()=>{const b=B(),f=b.clubs[0];if(!f)return;const dl=num($('g_len').value),dh=num($('g_hw').value),dli=num($('g_lie').value);
+ b.clubs.forEach((c,i)=>{if(!i)return;c.len=r2(f.len-dl*i);c.lenStd=r2(num(f.lenStd)-dl*i);c.head=r1(f.head+dh*i);c.lie=r2(f.lie+dli*i);c.lieStd=r2(f.lieStd+dli*i)});$('genBox').hidden=true;renderTable();renderOut();save()};
+$('autoCal').onclick=()=>{const b=B();if(!b)return;const R=b.clubs.map(c=>calc(b,c)).filter(r=>r.meas!=null);if(!R.length)return;b.cal=r2(R.reduce((s,r)=>s+(r.meas-(r.idx-num(b.cal))),0)/R.length);renderSpec();renderOut();save()};
+$('buildSel').onchange=e=>{cur=e.target.value||null;$('wiz').hidden=true;all()};
+function openWiz(){cur=null;renderSel();$('work').hidden=true;$('empty').hidden=true;$('wiz').hidden=false;$('w_name').value='';$('wMsg').textContent='';$('w_name').focus()}
+$('newB').onclick=openWiz;$('newB2').onclick=openWiz;
+$('wChips').innerHTML=GROUPS.map(([g,a])=>`<div class="grpL">${g}</div><div class="chips">${a.map(n=>`<label class="chip"><input type="checkbox" value="${n}"${['4i','5i','6i','7i','8i','9i','PW'].includes(n)?' checked':''}><span>${n}</span></label>`).join('')}</div>`).join('');
+$('w_target').innerHTML=swOpts('D2');
+$('w_len').innerHTML=[-1,-.75,-.5,-.25,0,.25,.5,.75,1].map(v=>`<option value="${v}"${v?'':' selected'}>${v>0?'+':''}${v}″</option>`).join('');
+$('w_lie').innerHTML=[-3,-2,-1.5,-1,-.5,0,.5,1,1.5,2,3].map(v=>`<option value="${v}"${v?'':' selected'}>${v>0?'+':''}${v}° ${v>0?'upright':v<0?'flat':''}</option>`).join('');
+document.querySelectorAll('[data-pre]').forEach(bt=>bt.onclick=()=>{const a=bt.dataset.pre.split(',');document.querySelectorAll('#wChips input').forEach(i=>i.checked=a.includes(i.value))});
+$('w_gsize').innerHTML=gsOpts(0);const wN=()=>$('w_wrapNote').textContent=wrapMsg($('w_core').value,$('w_butt').value,$('w_gsize').value);['w_core','w_butt','w_gsize'].forEach(i=>$(i).onchange=wN);wN();
+$('w_mat').onchange=e=>{$('w_isg').value=e.target.value==='graphite'?85:120};
+$('wX').onclick=()=>{$('wiz').hidden=true;all()};
+$('wGo').onclick=()=>{const names=[...document.querySelectorAll('#wChips input:checked')].map(i=>i.value);if(!names.length){$('wMsg').textContent='Pick at least one club.';return}
+ const b=newBuild(names,{name:$('w_name').value.trim(),target:$('w_target').value,wedge:$('w_wedge').value,mat:$('w_mat').value,flex:$('w_flex').value,len:$('w_len').value,lie:$('w_lie').value,grip:$('w_grip').value,core:$('w_core').value,butt:$('w_butt').value,gsize:$('w_gsize').value,isg:$('w_isg').value,wsg:$('w_wsg').value});
+ builds.push(b);cur=b.id;$('wiz').hidden=true;all()};
+$('dupB').onclick=()=>{if(!B())return;const s=JSON.parse(JSON.stringify(B()));s.id='b'+Date.now();s.name+=' (copy)';builds.push(s);cur=s.id;all()};
+function bindDel(){$('delB').onclick=()=>{if(!B())return;$('delWrap').innerHTML='<span class="conf">Delete this build? <button id="dY" class="dng">Delete</button><button id="dN">Keep</button></span>';$('dY').onclick=()=>{builds=builds.filter(b=>b.id!==cur);cur=null;resetDel2();all()};$('dN').onclick=resetDel2}}
+function resetDel2(){$('delWrap').innerHTML='<button id="delB" class="dng">Delete</button>';bindDel()}
+bindDel();
+renderDefs();SP.forEach(k=>{const l=$('s_'+k).parentElement;l.firstChild.after(document.createRange().createContextualFragment(k==='name'?'<span></span>':q(k)))});
+$('expAll').onclick=()=>{$('json').value=JSON.stringify({app:'club-build-caddy',v:1,builds},null,1)};
+$('copyJ').onclick=async e=>{if(!$('json').value)$('expAll').onclick();try{await navigator.clipboard.writeText($('json').value);e.target.textContent='Copied'}catch(x){$('json').select();e.target.textContent='Select + copy'}setTimeout(()=>e.target.textContent='Copy',1500)};
+function imp(txt){try{const d=JSON.parse(txt),arr=Array.isArray(d)?d:d.builds||[d];let n=0;arr.forEach(b=>{if(b&&Array.isArray(b.clubs)){b.id='b'+Date.now()+'_'+(n++);builds.push(b)}});if(!n)throw 0;cur=builds[builds.length-1].id;all();$('impMsg').textContent=`Imported ${n} build(s).`}catch(e){$('impMsg').textContent='That isn’t a Club Build Caddy export.'}}
+$('impT').onclick=()=>imp($('json').value);
+$('impF').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(imp)};
+const ro=new ResizeObserver(()=>renderOut());ro.observe($('fig'));
+all();
+}
+</script>
+</body>
+</html>
