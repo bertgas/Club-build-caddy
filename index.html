@@ -96,6 +96,7 @@ td select{font-size:14px;padding:4px 4px}
       <select id="buildSel" aria-label="Build"></select>
       <button id="newB">New build</button><button id="dupB">Duplicate</button>
       <span id="delWrap"><button id="delB" class="dng">Delete</button></span>
+      <span id="cloudWrap" hidden><button id="cloudB">Sign in to sync</button> <span id="cloudMsg" class="note"></span></span>
     </div>
   </div>
 </div></div>
@@ -212,6 +213,10 @@ td select{font-size:14px;padding:4px 4px}
   </details>
 </div></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
 <script>
 {
 const K='cbc.builds.v1';
@@ -260,7 +265,7 @@ let builds=[],cur;
 try{builds=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
 cur=null;
 const B=()=>builds.find(b=>b.id===cur);
-function save(){try{localStorage.setItem(K,JSON.stringify(builds));localStorage.setItem(K+'.cur',cur)}catch(e){}}
+function save(){const b=B();if(b)b.updated=Date.now();cloudPush();try{localStorage.setItem(K,JSON.stringify(builds));localStorage.setItem(K+'.cur',cur)}catch(e){}}
 const $=id=>document.getElementById(id);
 const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
 
@@ -414,17 +419,32 @@ $('wGo').onclick=()=>{const names=[...document.querySelectorAll('#wChips input:c
  const b=newBuild(names,{name:$('w_name').value.trim(),target:$('w_target').value,wedge:$('w_wedge').value,mat:$('w_mat').value,flex:$('w_flex').value,len:$('w_len').value,lie:$('w_lie').value,grip:$('w_grip').value,core:$('w_core').value,butt:$('w_butt').value,gsize:$('w_gsize').value,isg:$('w_isg').value,wsg:$('w_wsg').value});
  builds.push(b);cur=b.id;$('wiz').hidden=true;all()};
 $('dupB').onclick=()=>{if(!B())return;const s=JSON.parse(JSON.stringify(B()));s.id='b'+Date.now();s.name+=' (copy)';builds.push(s);cur=s.id;all()};
-function bindDel(){$('delB').onclick=()=>{if(!B())return;$('delWrap').innerHTML='<span class="conf">Delete this build? <button id="dY" class="dng">Delete</button><button id="dN">Keep</button></span>';$('dY').onclick=()=>{builds=builds.filter(b=>b.id!==cur);cur=null;resetDel2();all()};$('dN').onclick=resetDel2}}
+function bindDel(){$('delB').onclick=()=>{if(!B())return;$('delWrap').innerHTML='<span class="conf">Delete this build? <button id="dY" class="dng">Delete</button><button id="dN">Keep</button></span>';$('dY').onclick=()=>{cloudDel(cur);builds=builds.filter(b=>b.id!==cur);cur=null;resetDel2();all()};$('dN').onclick=resetDel2}}
 function resetDel2(){$('delWrap').innerHTML='<button id="delB" class="dng">Delete</button>';bindDel()}
 bindDel();
 renderDefs();SP.forEach(k=>{const l=$('s_'+k).parentElement;l.firstChild.after(document.createRange().createContextualFragment(k==='name'?'<span></span>':q(k)))});
 $('expAll').onclick=()=>{$('json').value=JSON.stringify({app:'club-build-caddy',v:1,builds},null,1)};
 $('copyJ').onclick=async e=>{if(!$('json').value)$('expAll').onclick();try{await navigator.clipboard.writeText($('json').value);e.target.textContent='Copied'}catch(x){$('json').select();e.target.textContent='Select + copy'}setTimeout(()=>e.target.textContent='Copy',1500)};
-function imp(txt){try{const d=JSON.parse(txt),arr=Array.isArray(d)?d:d.builds||[d];let n=0;arr.forEach(b=>{if(b&&Array.isArray(b.clubs)){b.id='b'+Date.now()+'_'+(n++);builds.push(b)}});if(!n)throw 0;cur=builds[builds.length-1].id;all();$('impMsg').textContent=`Imported ${n} build(s).`}catch(e){$('impMsg').textContent='That isn’t a Club Build Caddy export.'}}
+function imp(txt){try{const d=JSON.parse(txt),arr=Array.isArray(d)?d:d.builds||[d];let n=0;arr.forEach(b=>{if(b&&Array.isArray(b.clubs)){b.updated=Date.now();b.id='b'+Date.now()+'_'+(n++);builds.push(b)}});if(!n)throw 0;cur=builds[builds.length-1].id;all();$('impMsg').textContent=`Imported ${n} build(s).`}catch(e){$('impMsg').textContent='That isn’t a Club Build Caddy export.'}}
 $('impT').onclick=()=>imp($('json').value);
 $('impF').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(imp)};
 const ro=new ResizeObserver(()=>renderOut());ro.observe($('fig'));
 all();
+// ---- Firebase cloud sync (Firestore: users/{uid}/builds/{id}) ----
+var fbDb=null,fbUser=null,pushT=null,pushed={};
+function cloudMsg(t){const m=$('cloudMsg');if(m)m.textContent=t}
+function cloudPush(){if(!fbDb||!fbUser)return;clearTimeout(pushT);pushT=setTimeout(()=>{const col=fbDb.collection('users').doc(fbUser.uid).collection('builds');
+ const dirty=builds.filter(b=>(b.updated||0)>(pushed[b.id]||0));if(!dirty.length)return;cloudMsg('Saving…');
+ Promise.all(dirty.map(b=>col.doc(b.id).set(JSON.parse(JSON.stringify(b))).then(()=>pushed[b.id]=b.updated||1))).then(()=>cloudMsg('Synced')).catch(e=>cloudMsg('Sync failed: '+e.code))},1200)}
+function cloudDel(id){if(fbDb&&fbUser&&id)fbDb.collection('users').doc(fbUser.uid).collection('builds').doc(id).delete().catch(()=>{})}
+function cloudPull(){cloudMsg('Loading…');fbDb.collection('users').doc(fbUser.uid).collection('builds').get().then(q=>{let n=0;
+ q.forEach(d=>{const r=d.data(),i=builds.findIndex(b=>b.id===r.id);pushed[r.id]=r.updated||1;if(i<0){builds.push(r);n++}else if((r.updated||0)>(builds[i].updated||0)){builds[i]=r;n++}});
+ renderSel();if(B())all();else{try{localStorage.setItem(K,JSON.stringify(builds))}catch(e){}}cloudPush();cloudMsg('Synced'+(n?` · ${n} from cloud`:''))}).catch(e=>cloudMsg('Load failed: '+e.code))}
+(function initCloud(){const cfg=window.FIREBASE_CONFIG;if(!cfg||!window.firebase)return;try{firebase.initializeApp(cfg);fbDb=firebase.firestore();
+ $('cloudWrap').hidden=false;const prov=new firebase.auth.GoogleAuthProvider();
+ $('cloudB').onclick=()=>fbUser?firebase.auth().signOut():firebase.auth().signInWithPopup(prov).catch(e=>cloudMsg('Sign-in failed: '+e.code));
+ firebase.auth().onAuthStateChanged(u=>{fbUser=u;$('cloudB').textContent=u?'Sign out':'Sign in to sync';if(u){cloudMsg('Signed in as '+(u.email||''));cloudPull()}else cloudMsg('Saved on this device only')})}catch(e){console.error(e)}})();
+
 }
 </script>
 </body>
