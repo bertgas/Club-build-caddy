@@ -6,79 +6,73 @@
 <title>Club Build Caddy</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE work: a build-bench spec sheet
-   IDEA the clubmaker's swingweight scale and build card
-   PICTURE the set across: each club's swingweight vs the target band, arrow to fix
-   COLOUR white ground, deep fairway ink #0d3b2c, green #1f7a4d leads, brass #c7841a accent, red for out of spec
-   TYPE Space Grotesk + Inter
-   LAYOUT title + build picker on top, chart full width with spec panel right, editable table, fixes, formulas */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1612);--ink:light-dark(#0d2a20,#e4efe9);--mut:light-dark(#5a6e66,#93a89f);--ln:light-dark(#dbe5e0,#22352d);--pn:light-dark(#f3f8f5,#10211a);--gr:light-dark(#1f7a4d,#46c486);--br:light-dark(#b07012,#e3a53c);--rd:light-dark(#c0362c,#ff7466);--band:light-dark(#d8eee2,#163a2a)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#000,#fff);--mut:light-dark(#6b6b6b,#8f8f8f);--ln:light-dark(#e4e4e4,#262626);--pn:light-dark(#fff,#000);--gr:light-dark(#0a8f3c,#22c55e);--br:light-dark(#6b6b6b,#8f8f8f);--rd:light-dark(#d92020,#ff4d4d);--band:light-dark(#e9f6ee,#0b2a16)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
 .band{padding-block:clamp(18px,3vw,36px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1320px;margin:0 auto}
-h1,h2{font-family:"Space Grotesk",sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
-h1{font-size:clamp(30px,4vw,44px)}
-h2{font-size:22px;margin-bottom:10px}
+h1,h2{font-weight:700;letter-spacing:-.03em;line-height:1.05;margin:0}
+h1{font-size:clamp(26px,3.4vw,38px)}h1 em{font-style:normal;color:var(--gr)}
+h2{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
 .top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
 .sub{color:var(--mut);margin:6px 0 0}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 button,select,input{font:inherit;color:inherit}
-button{border:1px solid var(--ln);background:var(--pn);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:38px}
-button:hover{border-color:var(--gr)}
-button.pri{background:var(--gr);color:var(--bg);border-color:var(--gr);font-weight:600}
+button{border:1px solid var(--ln);background:var(--bg);border-radius:4px;padding:7px 12px;cursor:pointer;min-height:36px;font-size:14px;font-weight:500}
+button:hover{border-color:var(--ink)}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 button.dng{color:var(--rd)}
-select,input{border:1px solid var(--ln);background:var(--bg);border-radius:7px;padding:6px 8px;font-size:15px}
-input:focus,select:focus{outline:2px solid var(--gr);outline-offset:-1px}
+select,input{border:1px solid var(--ln);background:var(--bg);border-radius:4px;padding:6px 8px;font-size:15px}
+input:focus,select:focus{outline:1.5px solid var(--ink);outline-offset:-1px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
 @media(min-width:960px){.grid{grid-template-columns:minmax(0,1fr) 340px}}
-.panel{border:1px solid var(--ln);border-radius:12px;background:var(--pn);padding:16px}
+.panel{border:1px solid var(--ln);border-radius:6px;background:var(--pn);padding:18px}
 .grid>.panel:first-child{display:flex;flex-direction:column}
 .fig{position:relative;min-height:330px;flex:1}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{font:13px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--pn);stroke-width:4px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-bottom:12px}
-.kpi b{display:block;font:700 26px "Space Grotesk",sans-serif;white-space:nowrap}
-.kpi span{color:var(--mut);font-size:13px}
+.kpi b{display:block;font-weight:700;font-size:26px;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 .spec label{display:grid;grid-template-columns:minmax(0,1fr) auto 96px;gap:8px;align-items:center;padding:4px 0;font-size:14px}
 .spec label input,.spec label select{width:100%}
-.spec h3{font-size:13px;color:var(--mut);margin:12px 0 2px;font-weight:600}
-.scroll{overflow-x:auto;border:1px solid var(--ln);border-radius:12px}
+.spec h3{font-size:11px;color:var(--mut);margin:16px 0 4px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;border-top:1px solid var(--ln);padding-top:12px}
+.scroll{overflow-x:auto;border:1px solid var(--ln);border-radius:6px}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:6px 6px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}
-th{font-weight:600;color:var(--mut);font-size:12.5px;background:var(--pn);position:sticky;top:0}
+th{font-weight:600;color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;background:var(--bg);position:sticky;top:0}
 th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
-th:first-child{background:var(--pn)}
+th:first-child{background:var(--bg)}
 td input{width:66px;text-align:right;padding:4px 6px;font-size:14px}
 td input.nm{width:56px;text-align:left}
 td.out{font-weight:600;font-variant-numeric:tabular-nums}
-.ok{color:var(--gr)}.hi{color:var(--rd)}.lo{color:var(--br)}
+.ok{color:var(--gr)}.hi,.lo{color:var(--rd)}
 .grp{border-left:2px solid var(--ln)}
 .fixes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.fix{border:1px solid var(--ln);border-radius:10px;padding:12px;font-size:14px}
-.fix b{font-family:"Space Grotesk",sans-serif;font-size:17px}
+.fix{border:1px solid var(--ln);border-left:3px solid var(--ln);border-radius:4px;padding:12px 14px;font-size:14px}.fix.ok{border-left-color:var(--gr);color:inherit}.fix.hi,.fix.lo{border-left-color:var(--rd);color:inherit}
+.fix b{font-size:16px}
 .fix ul{margin:6px 0 0;padding-left:18px}
 .fix .tag{float:right;font-weight:600}
 .note{font-size:13px;color:var(--mut)}
 details{border-top:1px solid var(--ln);padding:10px 0}
 summary{cursor:pointer;font-weight:600}
-textarea{width:100%;min-height:140px;font:13px ui-monospace,monospace;border:1px solid var(--ln);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink)}
-.flag{display:inline-block;font-size:12px;font-weight:600;color:var(--br);border:1px solid var(--br);border-radius:5px;padding:0 5px;margin-left:4px}
+textarea{width:100%;min-height:140px;font:13px ui-monospace,monospace;border:1px solid var(--ln);border-radius:4px;padding:8px;background:var(--bg);color:var(--ink)}
+.flag{display:inline-block;font-size:11.5px;font-weight:500;color:var(--mut);border:1px dashed var(--mut);border-radius:3px;padding:0 5px;margin-left:4px}
 .conf{display:inline-flex;gap:6px;align-items:center;font-size:14px}
 code{font-size:13px}
-.q{display:inline-grid;place-items:center;width:17px;height:17px;margin-left:4px;border-radius:50%;border:1px solid var(--ln);font-size:11px;font-weight:700;color:var(--gr);text-decoration:none;vertical-align:1px}
-.q:hover{border-color:var(--gr)}
+.q{display:inline-grid;place-items:center;width:17px;height:17px;margin-left:4px;border-radius:50%;border:1px solid var(--ln);font-size:11px;font-weight:700;color:var(--mut);text-decoration:none;vertical-align:1px}
+.q:hover{border-color:var(--ink);color:var(--ink)}
 #defs details{padding:8px 0}#defs summary{font-weight:500}
 #defs .std{margin:6px 0;padding-left:14px;border-left:2px solid var(--band)}
-#defs .src{font-size:13px;color:var(--mut)}#defs .src a{color:var(--gr)}
-.none{color:var(--br);font-weight:600}
+#defs .src{font-size:13px;color:var(--mut)}#defs .src a{color:var(--ink)}
+.none{font-weight:600;text-decoration:underline dashed var(--mut);text-underline-offset:3px}
 .sync{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid var(--ln);border-radius:999px;font-size:14px;white-space:nowrap}
 .sync i{width:9px;height:9px;border-radius:50%;background:var(--mut)}
 .sync b{font-weight:600}
 .sync.ok i{background:var(--gr)}.sync.ok{border-color:var(--gr)}
-.sync.busy i{background:var(--br);animation:pulse 1s infinite}
+.sync.busy i{background:var(--mut);animation:pulse 1s infinite}
 .sync.err i,.sync.off i{background:var(--rd)}.sync.err{border-color:var(--rd);color:var(--rd)}
 @keyframes pulse{50%{opacity:.3}}
 #wo{display:none}
@@ -86,12 +80,12 @@ code{font-size:13px}
 @media(prefers-reduced-motion:reduce){.sync.busy i{animation:none}}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{position:relative}.chip input{position:absolute;opacity:0;inset:0;cursor:pointer}
-.chip span{display:inline-block;min-width:46px;text-align:center;padding:8px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);font-weight:600;font-size:14px}
-.chip input:checked+span{background:var(--gr);border-color:var(--gr);color:var(--bg)}
-.chip input:focus-visible+span{outline:2px solid var(--gr);outline-offset:2px}
+.chip span{display:inline-block;min-width:46px;text-align:center;padding:8px 10px;border:1px solid var(--ln);border-radius:4px;background:var(--bg);font-weight:600;font-size:14px}
+.chip input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
 .wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
 .wgrid label{display:grid;gap:4px;font-size:14px;font-weight:500}
-.grpL{font-size:13px;color:var(--mut);font-weight:600;margin:12px 0 6px}
+.grpL{font-size:11px;color:var(--mut);font-weight:600;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.08em}
 .empty{text-align:center;padding:56px 16px}
 .empty p{color:var(--mut);max-width:520px;margin:10px auto 18px}
 td select{font-size:14px;padding:4px 4px}
@@ -102,7 +96,7 @@ td select{font-size:14px;padding:4px 4px}
 
 <div class="band"><div class="wrap">
   <div class="top">
-    <div><h1>Club Build Caddy</h1><p class="sub">Swingweight, length, lie and grip build-up for every club in the set, with the weight it takes to hit spec.</p></div>
+    <div><h1>Club Build Caddy<em>.</em></h1><p class="sub">Swingweight, length, lie and grip build-up for every club in the set, with the weight it takes to hit spec.</p></div>
     <div class="bar">
       <select id="buildSel" aria-label="Build"></select>
       <button id="newB">New build</button><button id="dupB">Duplicate</button>
@@ -131,6 +125,8 @@ td select{font-size:14px;padding:4px 4px}
     <label>Iron &amp; hybrid shafts<select id="w_mat"><option value="steel">Steel</option><option value="graphite">Graphite</option></select></label>
     <label>Iron &amp; hybrid shaft weight (g, raw)<input id="w_isg" type="number" step="0.5" value="120"></label>
     <label>Wood shaft weight (g, raw)<input id="w_wsg" type="number" step="0.5" value="60"></label>
+    <label>Shaft tip<select id="w_tipType"><option value="parallel">Parallel</option><option value="taper">Taper</option></select></label>
+    <label>Stepping<select id="w_step"></select></label>
     <label>Flex<select id="w_flex"><option>L</option><option>A</option><option>R</option><option selected>S</option><option>X</option></select></label>
     <label>Length vs standard<select id="w_len"></select></label>
     <label>Lie vs standard<select id="w_lie"></select></label>
@@ -171,9 +167,13 @@ td select{font-size:14px;padding:4px 4px}
     <label>Head CG offset from club end<input id="s_hcg" type="number" step="0.1"></label>
     <label>Shaft tip above ground line<input id="s_tip" type="number" step="0.1"></label>
     <label>Ferrule above ground line<input id="s_ferh" type="number" step="0.1"></label>
+    <label>Grip cap thickness (″)<input id="s_cap" type="number" step="0.0625"></label>
+    <label>Length change per 1° lie bend (″)<input id="s_lieLen" type="number" step="0.004"></label>
     <label>Grip CG from butt<input id="s_gcg" type="number" step="0.1"></label>
     <label>Tape CG from butt<input id="s_tcg" type="number" step="0.1"></label>
     <h3>Shaft trimming</h3>
+    <label>Shaft tip<select id="s_tipType"><option value="parallel">Parallel</option><option value="taper">Taper</option></select></label>
+    <label>Set stepping (irons/hybrids)<select id="s_step"></select></label>
     <label>Tip trim, first iron/hybrid (″)<input id="s_trimStart" type="number" step="0.125"></label>
     <label>Tip trim step per club (″)<input id="s_trimStep" type="number" step="0.125"></label>
     <label>Max tip trim (″)<input id="s_trimMax" type="number" step="0.25"></label>
@@ -241,13 +241,13 @@ td select{font-size:14px;padding:4px 4px}
 {
 const K='cbc.builds.v1';
 const LET='ABCDEFG';
-const r1=x=>Math.round(x*10)/10, r2=x=>Math.round(x*100)/100;
+const r1=x=>Math.round(x*10)/10, r2=x=>Math.round(x*100)/100, r3=x=>Math.round(x*1000)/1000;
 function swIdx(s){const m=String(s||'').trim().toUpperCase().match(/^([A-G])\s*(-?\d+(\.\d+)?)$/);return m?LET.indexOf(m[1])*10+parseFloat(m[2]):null}
 function swStr(i){if(i==null||isNaN(i))return '–';i=Math.round(i*10)/10;const L=Math.floor(i/10),n=i-L*10;if(L<0||L>6)return r1(i)+'';return LET[L]+(Math.abs(n-Math.round(n))<.05?Math.round(n):r1(n).toFixed(1))}
 const inozToIdx=v=>30+(v-214)/1.75;
 const PTG=1.75*28.3495; // g·in per SW point
 const COLS=[
- ['name','Club','t'],['len','Length″'],['head','Head g'],['hcg','Head CG off″'],['shaftG','Shaft g raw'],['shaftL','Shaft raw″'],['tipTrim','Tip trim″'],['bp','Balance %'],['cpm','CPM'],
+ ['name','Club','t'],['len','Length″'],['head','Head g'],['hcg','Head CG off″'],['shaftG','Shaft g raw'],['shaftL','Shaft raw″'],['tipTrim','Tip trim″ (chart)'],['step','Step','st'],['bp','Balance %'],['cpm','CPM'],
  ['loft','Loft° spec'],['loftStd','Head loft°'],['lie','Lie° spec'],['lieStd','Head lie°'],['lenStd','Head std len″'],['tipW','Tip wt g'],['lead','Lead tape g'],['grip','Grip g'],['butt','Butt dia'],['tgt','Target SW','s'],['meas','Measured SW','t']];
 function club(n,len,head,loft,lie){return{name:n,len,head,shaftG:125,shaftL:41,bp:50,cpm:'',loft,lie,lieStd:lie,lenStd:len,tipW:0,lead:0,grip:'',meas:''}}
 // Typical specs: [length", head g, loft°, lie°, type]. Typical values only; check head and shaft makers' specs.
@@ -267,7 +267,7 @@ function club(n,o){o=o||{};const t=TYP[n]||TYP['7i'],k=t[4],adj=num(o.len),la=nu
  else{sg=o.isg?num(o.isg):gr?85:120;sl=41;bp=gr?51:50;cpm=(gr?290:300)+4*(pos-ii)}
  return{name:n,len:r2(t[0]+adj),head:t[1],shaftG:sg,shaftL:sl,bp,cpm:cpm+fx,loft:t[2],lie:r2(t[3]+la),lieStd:t[3],lenStd:t[0],tipW:0,lead:0,grip:'',tgt:'',meas:'',loftStd:t[2],butt:'',tipTrim:'',hcg:n==='Driver'?1.2:k==='W'?0.5:k==='H'?0.3:''}}
 function newBuild(names,o){const tg=o.target||'D2',ti=swIdx(tg),wb=num(o.wedge);
- return{id:'b'+Date.now(),name:o.name||'New build',target:tg,tol:0.5,grip:num(o.grip)||50,core:o.core||'0.6',butt:o.butt||'0.6',gsize:o.gsize||'0',gmodel:o.gmodel||'0',wraps:wrapsFor(o.core||.6,o.butt||.6,o.gsize||0,o.gmodel||0).w,gpw:1.6,fer:1.2,hcg:0,tip:1.5,ferh:2.5,gcg:4.6,tcg:5.25,cal:0,
+ return{id:'b'+Date.now(),name:o.name||'New build',target:tg,tol:0.5,grip:num(o.grip)||50,core:o.core||'0.6',butt:o.butt||'0.6',gsize:o.gsize||'0',gmodel:o.gmodel||'0',wraps:wrapsFor(o.core||.6,o.butt||.6,o.gsize||0,o.gmodel||0).w,gpw:1.6,fer:1.2,hcg:0,tip:1.5,cap:0.125,lieLen:0.016,tipType:o.tipType||'parallel',step:num(o.step),ferh:2.5,gcg:4.6,tcg:5.25,cal:0,
   clubs:ORDER.filter(n=>names.includes(n)).map(n=>{const c=club(n,o);if(TYP[n][4]==='P')return c;c.tgt=fmtT(ti+(TYP[n][4]==='E'?wb:0));c.grip=String(num(o.grip)||50);return c})}}
 const STEP={tipTrim:0.125,loftStd:0.5,butt:0.005,hcg:0.1,len:0.125,lenStd:0.125,head:0.5,shaftG:0.5,shaftL:0.25,bp:0.5,cpm:1,loft:0.5,lie:0.25,lieStd:0.25,tipW:0.5,lead:0.5,grip:0.5};
 const fmtT=i=>{const L=Math.floor(i/10+1e-9);return LET[L]+String(r2(i-L*10))};
@@ -291,16 +291,21 @@ const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
 
 function calc(b,c){
  const L=num(c.len),gripG=c.grip===''||c.grip==null?num(b.grip):num(c.grip);
- const inst=Math.max(0,L-num(b.tip)),rawL=num(c.shaftL)||inst,sg=num(c.shaftG)*Math.min(1,inst/rawL),scg=inst*num(c.bp||50)/100;
+ const lieBend=num(c.lie)-num(c.lieStd),lieLen=lieBend*num(b.lieLen??0.016),Lpre=L+lieLen,cap=num(b.cap??0.125);
+ const st=stepOf(b,c),taper=b.tipType==='taper',tt=num(c.tipTrim)+(taper?0:st*0.5);
+ const inst=Math.max(0,Lpre-num(b.tip)-cap),rawL=(num(c.shaftL)-(taper?st*0.5:0))||inst,sg=num(c.shaftG)*Math.min(1,inst/rawL),scg=inst*num(c.bp||50)/100;
  const xh=L-(c.hcg===''||c.hcg==null?num(b.hcg):num(c.hcg)),xt=L-num(b.tip),xf=L-num(b.ferh),lay=layersFor(b,c),tape=lay*num(b.gpw);
  const parts=[['Head',num(c.head),xh],['Lead tape',num(c.lead),xh],['Tip weight',num(c.tipW),xt],['Ferrule',num(b.fer),xf],['Shaft',sg,scg],['Grip',gripG,num(b.gcg)],['Tape',tape,num(b.tcg)]];
  const M=parts.reduce((s,[,m,x])=>s+m*(x-14),0);
  const idx=inozToIdx(M/28.3495)+num(b.cal);
  const total=parts.reduce((s,[,m])=>s+m,0);
  const t=c.tgt==='none'?null:swIdx(c.tgt||b.target),d=t==null?null:t-idx;
- const lieBend=num(c.lie)-num(c.lieStd),lenDelta=L-num(c.lenStd||L);
- return{t,L,idx,M,total,d,xh,xt,parts,sg,inst,gripG,lieBend,lenDelta,lieSug:lenDelta*2,meas:swIdx(c.meas),dia:(lay-1+gOff(b.core,cButt(b,c))+num(b.gmodel))/64,lay,tape,loftBend:c.loftStd===''||c.loftStd==null?0:num(c.loft)-num(c.loftStd),tt:num(c.tipTrim),buttCut:c.tipTrim===''||c.tipTrim==null?null:num(c.shaftL)-num(c.tipTrim)-inst,cpmUp:num(c.tipTrim)*num(b.cpmIn??5)};
+ const lenDelta=L-num(c.lenStd||L);
+ return{t,L,idx,M,total,d,xh,xt,parts,sg,inst,gripG,lieBend,lenDelta,lieSug:lenDelta*2,meas:swIdx(c.meas),dia:(lay-1+gOff(b.core,cButt(b,c))+num(b.gmodel))/64,lay,tape,loftBend:c.loftStd===''||c.loftStd==null?0:num(c.loft)-num(c.loftStd),tt,st,taper,Lpre,lieLen,cap,rawL,buttCut:(c.tipTrim===''||c.tipTrim==null)&&!st?null:rawL-tt-inst,cpmUp:(tt+(taper?st*0.5:0))*num(b.cpmIn??5),cpmStep:st*0.5*num(b.cpmIn??5)};
 }
+function stepOf(b,c){if(c.step!==''&&c.step!=null)return num(c.step);const ty=(TYP[c.name]||[])[4];return ty==='W'||ty==='P'?0:num(b.step)}
+const stepLbl=n=>{n=num(n);return n?(n>0?'Hard ':'Soft ')+Math.abs(n):'Std'};
+const stepOpts=(v,blank)=>(blank?`<option value="">${blank}</option>`:'')+[-3,-2,-1,0,1,2,3].map(n=>`<option value="${n}"${String(v)===String(n)?' selected':''}>${stepLbl(n)}</option>`).join('');
 function cButt(b,c){return c.butt===''||c.butt==null?b.butt:c.butt}
 function layersFor(b,c){return c.butt===''||c.butt==null?num(b.wraps):wrapsFor(b.core,c.butt,b.gsize,b.gmodel).w}
 function cls(d,tol){return d==null?'':Math.abs(d)<=tol?'ok':d>0?'lo':'hi'}
@@ -318,6 +323,7 @@ const S={vswc:['GolfWorks swingweight scale instructions (VSWC)','https://www.go
  loft:['Mitchell Golf, golf club loft chart','https://www.mitchellgolf.com/golf-club-loft-chart/'],
  mfreq:['Mitchell Golf, Shaft frequency for shaft matching','https://www.mitchellgolf.com/shaft-frequency-an-absolute-measurement-for-shaft-matching/'],
  sws:['Mitchell Golf TourGauge swingweight scale instructions','https://www.mitchellgolf.com/wp-content/uploads/2017/05/TGSWS-INS.pdf'],
+hstep:['Hireko Golf (Jeff Summitt), Soft stepping and hard stepping golf shafts, 2021','https://hirekogolf.com/blog/post/soft-stepping-and-hard-stepping-golf-shafts'],
  hireko:['Hireko Golf (Jeff Summitt), Putting a Number on Shaft Stiffness','https://hirekogolf.com/putting-number-shaft-stiffness'],
  tait:['Golfdom, Sept 1956 (swingweight scale history), MSU archive','https://archive.lib.msu.edu/tic/golfd/article/1956sep21.pdf']};
 const NONE='<span class="none">No standard found</span> in GolfWorks, Mitchell or Brampton material. ';
@@ -331,6 +337,10 @@ const DEF=[
  ['tipTrim','Tip trim','Inches cut from the shaft tip before installing. Parallel-tip shafts are tip-trimmed per the maker\'s chart; taper-tip shafts are usually butt-trimmed only (enter 0).','Use the shaft maker\'s trim chart. The tool\'s pattern (start + step per club) is a convenience; <span class="none">the ½″ step default is common practice, not a maker chart</span>.',[]],
  ['buttCut','Butt cut','Inches to cut from the butt after tip trimming: raw length − tip trim − installed length. Negative means the shaft is too short.','Installed length = club length − shaft tip height above ground (model geometry; grip cap thickness ignored). <span class="none">No published standard</span>.',[]],
  ['trimCpm','Trim CPM','Estimated frequency rise from tip trimming: tip trim × CPM per inch.','About 5 CPM per 1″ of tip trim and 10 CPM per flex (Mitchell: "typically there will be 10 cycles between shaft flexes"). The 5 CPM/inch figure is attributed to Jeff Summitt (Hireko) and <span class="none">was not verified this session</span>; measure on a frequency analyzer.',['mfreq','hireko']],
+ ['step','Soft / hard stepping','Trimming a shaft as if it were for a longer club (soft) or a shorter club (hard). Each step is ½″. Parallel tip: the step changes tip trim by ½″ vs the chart (+ hard, − soft). Taper tip: the step swaps the raw shaft for the next club\'s length (hard = ½″ shorter raw shaft, soft = ½″ longer), so the butt cut changes. Set stepping applies to irons and hybrids; the per-club Step column overrides it.','Hireko: soft stepping a parallel tip is "trimming less than what the manufacturer suggests", one step per club length, about a quarter flex per step; hard stepping is "tip trim more than the amount suggested"; taper soft stepping uses the next-longer raw shaft (e.g. a 39.5″ 4-iron shaft in a 5-iron). Hard stepping taper tips is "rarely done" because short irons run out of raw lengths. Shaft makers\' own charts may define steps differently: use theirs where published. The CPM estimate uses the CPM-per-inch field.',['hstep','hireko']],
+ ['tipType','Shaft tip type','Parallel tips are tip-trimmed to flex; taper tips come in per-club raw lengths and are usually butt-trimmed only. Changes how stepping is applied.','See the shaft maker\'s installation chart.',['hstep']],
+ ['cap','Grip cap thickness','Rubber at the top of the grip above the shaft butt. Subtracted when working out installed shaft length and butt cut, since club length is measured to the top of the grip cap.','Club length is measured "from the back of the heel to the top of the grip cap" (GolfWorks), so the cap counts toward length. The ⅛″ default is <span class="none">typical, not a published standard</span>; measure the grip you are installing.',['faq']],
+ ['lieLen','Length change per 1° lie bend','How much the measured length moves when the hosel is bent: flat makes it longer, upright shorter. The tool cuts the shaft to the pre-bend length so the club finishes at spec length after bending.','<span class="none">No primary source found</span> (GolfWorks, Mitchell and Hireko were checked). The 0.016″ (≈1/64″) default is geometric: with the bend about 1¼″ above the ground line, length to where the shaft line meets the ground changes by 1.25 × (1/sin(new lie) − 1/sin(old lie)) ≈ 0.016″ per degree near 60°. Measure a club before and after a bend and enter your own figure.',[]],
  ['trimStart','Trim pattern','Tip trim for the first iron or hybrid and the step added per club. Apply trim pattern fills the Tip trim column (woods and putter are skipped).',NONE,[]],
  ['trimMax','Max tip trim','Clubs whose tip trim exceeds this are flagged. Over-trimming a parallel tip can leave too little parallel section in the hosel.',NONE+'Check the shaft maker\'s maximum.',[]],
  ['cpmIn','CPM per inch of tip trim','Used for the Trim CPM estimate.','~5 CPM/inch attributed to Jeff Summitt (Hireko), not verified here.',['hireko']],
@@ -371,11 +381,11 @@ function renderDefs(){$('defs').innerHTML=DEF.filter(d=>d[0]!=='name').map(([k,t
 document.addEventListener('click',e=>{const a=e.target.closest('a.q');if(!a)return;e.preventDefault();const d=$('def-'+a.dataset.def);if(!d)return;$('defsWrap').open=true;d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})});
 function renderSel(){$('buildSel').innerHTML='<option value="">Select a saved build…</option>'+builds.map(b=>`<option value="${b.id}">${esc(b.name||'Untitled')}</option>`).join('');$('buildSel').value=cur||''}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-const SP=['name','target','tol','grip','core','butt','gmodel','gsize','trimStart','trimStep','trimMax','cpmIn','wraps','gpw','fer','hcg','tip','ferh','gcg','tcg','cal'];
-function renderSpec(){const b=B();$('s_target').innerHTML=swOpts(b.target);$('s_gsize').innerHTML=gsOpts(b.gsize??0);if(b.core==null){b.core=0.6;b.butt=0.6;b.gsize=0}if(b.trimStep==null){b.trimStart=0;b.trimStep=0.5;b.trimMax=4;b.cpmIn=5}if(b.gmodel==null){b.gmodel=0}SP.forEach(k=>$('s_'+k).value=b[k]??'')}
+const SP=['name','target','tol','grip','core','butt','gmodel','gsize','tipType','step','cap','lieLen','trimStart','trimStep','trimMax','cpmIn','wraps','gpw','fer','hcg','tip','ferh','gcg','tcg','cal'];
+function renderSpec(){const b=B();b.tipType??='parallel';b.step??=0;b.cap??=0.125;b.lieLen??=0.016;$('s_step').innerHTML=stepOpts(b.step);$('s_target').innerHTML=swOpts(b.target);$('s_gsize').innerHTML=gsOpts(b.gsize??0);if(b.core==null){b.core=0.6;b.butt=0.6;b.gsize=0}if(b.trimStep==null){b.trimStart=0;b.trimStep=0.5;b.trimMax=4;b.cpmIn=5}if(b.gmodel==null){b.gmodel=0}SP.forEach(k=>$('s_'+k).value=b[k]??'')}
 function renderTable(){const b=B();
  let h='<thead><tr>'+COLS.map(c=>`<th>${c[1]}${q(c[0])}</th>`).join('')+`<th class="grp">Total g${q('total')}</th><th>SW${q('sw')}</th><th>To target${q('target')}</th><th>Lie bend${q('bend')}</th><th>Loft bend${q('lbend')}</th><th>Butt cut″${q('buttCut')}</th><th>Trim CPM${q('trimCpm')}</th><th>Grip size${q('dia')}</th><th>Tape${q('gpw')}</th><th></th></tr></thead><tbody>`;
- b.clubs.forEach((c,i)=>{h+='<tr>'+COLS.map(([k,,t])=>t==='s'?`<td><select data-i="${i}" data-k="${k}" aria-label="target ${i+1}">${swOpts(c[k]||'','Set')}</select></td>`:`<td><input class="${k==='name'?'nm':''}" data-i="${i}" data-k="${k}" ${t?'':`type="number" step="${STEP[k]||1}" inputmode="decimal"`} value="${esc(c[k]??'')}" aria-label="${k} ${i+1}"></td>`).join('')+
+ b.clubs.forEach((c,i)=>{h+='<tr>'+COLS.map(([k,,t])=>t==='st'?`<td><select data-i="${i}" data-k="${k}" aria-label="step ${i+1}">${stepOpts(c[k]??'','Set')}</select></td>`:t==='s'?`<td><select data-i="${i}" data-k="${k}" aria-label="target ${i+1}">${swOpts(c[k]||'','Set')}</select></td>`:`<td><input class="${k==='name'?'nm':''}" data-i="${i}" data-k="${k}" ${t?'':`type="number" step="${STEP[k]||1}" inputmode="decimal"`} value="${esc(c[k]??'')}" aria-label="${k} ${i+1}"></td>`).join('')+
   `<td class="out grp" id="o_t${i}"></td><td class="out" id="o_s${i}"></td><td class="out" id="o_d${i}"></td><td class="out" id="o_l${i}"></td><td class="out" id="o_lb${i}"></td><td class="out" id="o_bc${i}"></td><td class="out" id="o_cp${i}"></td><td class="out" id="o_g${i}"></td><td class="out" id="o_tp${i}"></td><td><button data-del="${i}" aria-label="Remove club" style="min-height:30px;padding:2px 8px">×</button></td></tr>`});
  $('tbl').innerHTML=h+'</tbody>';
 }
@@ -385,10 +395,10 @@ function renderOut(){const b=B();if(!b)return;$('wrapNote').textContent=wrapMsg(
   $('o_t'+i).textContent=r1(r.total);
   const s=$('o_s'+i);s.textContent=swStr(r.idx);s.className='out '+c;
   const d=$('o_d'+i);d.textContent=r.d==null?'–':(r.d>0?'+':'')+r1(r.d)+' pts';d.className='out '+c;
-  $('o_l'+i).textContent=(r.lieBend>0?'+':'')+r2(r.lieBend)+'°'+(r.lieBend? (r.lieBend>0?' up':' flat'):'');
+  $('o_l'+i).textContent=(r.lieBend>0?'+':'')+r2(r.lieBend)+'°'+(r.lieBend? (r.lieBend>0?' up':' flat'):'')+(r.lieLen?` · cut ${r.lieLen>0?'+':''}${r3(r.lieLen)}″`:'');
   $('o_g'+i).textContent=sz64(Math.round(r.dia*64));$('o_tp'+i).textContent=r.lay+' · '+r1(r.tape)+' g';
   const lb=$('o_lb'+i);lb.textContent=r.loftBend?(r.loftBend>0?'+':'')+r2(r.loftBend)+'° / bounce '+(r.loftBend>0?'+':'')+r2(r.loftBend)+'°':'–';
-  const bc=$('o_bc'+i);bc.textContent=r.buttCut==null?'–':r2(r.buttCut);bc.className='out'+(r.buttCut!=null&&r.buttCut<0?' hi':'');
+  const bc=$('o_bc'+i);bc.textContent=r.buttCut==null?'–':r2(r.buttCut)+(r.st?' · '+stepLbl(r.st):'');bc.className='out'+(r.buttCut!=null&&r.buttCut<0?' hi':'');
   const cp=$('o_cp'+i);cp.textContent=r.tt?'+'+r1(r.cpmUp):'–';cp.className='out'+(r.tt>num(b.trimMax??4)?' hi':'');
  });
  const t=swIdx(b.target),inS=R.filter(r=>r.d!=null&&Math.abs(r.d)<=tol).length;
@@ -408,15 +418,15 @@ function draw(R,t,tol,b){const s=$('svg'),W=s.clientWidth,H=s.clientHeight;if(!W
  for(let v=lo;v<=hi;v+=tk)g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ln)"/><text x="${ml-8}" y="${y(v)+4}" text-anchor="end">${swStr(v)}</text>`;
  R.forEach((r,i)=>{if(r.t==null)return;const x0=ml+step*i+1,w=step-2;g+=`<rect x="${x0}" width="${w}" y="${y(r.t+tol)}" height="${Math.max(2,y(r.t-tol)-y(r.t+tol))}" fill="var(--band)"/><line x1="${x0}" x2="${x0+w}" y1="${y(r.t)}" y2="${y(r.t)}" stroke="var(--gr)" stroke-dasharray="4 4"/>`});
  g+=`<text x="${W-mr}" y="${mt+10}" text-anchor="end" style="fill:var(--gr);font-weight:600">shaded: target ± ${tol}</text>`;
- R.forEach((r,i)=>{const c=cls(r.d,tol),col=c==='ok'?'var(--gr)':c==='hi'?'var(--rd)':'var(--br)',X=x(i);
+ R.forEach((r,i)=>{const c=cls(r.d,tol),col=c==='ok'?'var(--gr)':'var(--rd)',X=x(i);
   if(r.t!=null&&c!=='ok')g+=`<line x1="${X}" x2="${X}" y1="${y(r.idx)}" y2="${y(r.t)+(r.d>0?6:-6)}" stroke="${col}" stroke-width="2" marker-end="url(#ar${c})"/>`;
   if(r.meas!=null)g+=`<rect x="${X-6}" y="${y(r.meas)-6}" width="12" height="12" fill="none" stroke="var(--ink)" stroke-width="1.5" transform="rotate(45 ${X} ${y(r.meas)})"/>`;
   g+=`<circle cx="${X}" cy="${y(r.idx)}" r="${Math.min(9,step/4)}" fill="${col}"/>`;
   if(step>44||i%2===0)g+=`<text x="${X}" y="${H-12}" text-anchor="middle" style="fill:var(--ink)">${esc(b.clubs[i].name)}</text>`;
   if(step>52)g+=`<text x="${X+12}" y="${y(r.idx)+4}">${swStr(r.idx)}</text>`;});
- const mk=c=>`<marker id="ar${c}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c==='hi'?'var(--rd)':'var(--br)'}"/></marker>`;
+ const mk=c=>`<marker id="ar${c}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${'var(--rd)'}"/></marker>`;
  s.innerHTML=`<defs>${mk('hi')}${mk('lo')}</defs>`+g;
- $('figNote').textContent='Dots: calculated swingweight (green in spec, brass light, red heavy). Arrows: the move to target. Diamonds: your measured readings.';
+ $('figNote').textContent='Dots: calculated swingweight (green in spec, red out of spec). Arrows: the move to target. Diamonds: your measured readings.';
 }
 function renderFixes(R,b,tol){
  $('fixes').innerHTML=R.map((r,i)=>{const c=b.clubs[i];if(r.d==null)return '';
@@ -428,15 +438,17 @@ function renderFixes(R,b,tol){
   li.push(`±½″ length here ≈ ${r1(0.5*(num(c.head)+num(c.lead))/PTG)} pts (GolfWorks key: 3)`);
   if(Math.abs(r.lieBend)>0)li.push(`Bend lie ${r2(Math.abs(r.lieBend))}° ${r.lieBend>0?'upright':'flat'} (≈${r1(Math.abs(r.lieBend)/3)} SW pt per Mitchell; re-check)`+(Math.abs(r.lieBend)>2?' <span class="hi">(over 2°: check hosel/material limit)</span>':''));
   if(r.loftBend)li.push(`Bend loft ${r2(Math.abs(r.loftBend))}° ${r.loftBend>0?'weak':'strong'}: bounce ${r.loftBend>0?'+':'−'}${r2(Math.abs(r.loftBend))}° (Mitchell: 1° loft = 1° bounce)`+(Math.abs(r.loftBend)>2?' <span class="hi">(over 2°: check hosel/material limit)</span>':''));
-  if(r.buttCut!=null)li.push(`Cut sheet: tip ${r2(r.tt)}″, butt ${r2(r.buttCut)}″ → shaft ${r2(r.inst)}″ installed; est. +${r1(r.cpmUp)} CPM from tip trim`+(r.buttCut<0?' <span class="hi">(shaft too short for this length)</span>':'')+(r.tt>num(b.trimMax??4)?` <span class="hi">(over ${b.trimMax??4}″ max tip trim)</span>`:''));
+  if(r.lieLen)li.push(`Assemble at <b>${r3(r.Lpre)}″</b> so it finishes at ${r2(r.L)}″ after the ${r2(Math.abs(r.lieBend))}° ${r.lieBend>0?'upright':'flat'} bend (${r.lieBend>0?'upright bend shortens':'flat bend lengthens'} the measured length)`);
+  if(r.st)li.push(`${stepLbl(r.st)} step: ${r.taper?`${r.st>0?'shorter':'longer'} raw taper shaft (${r2(r.rawL)}″)`:`tip trim ${r.st>0?'+':''}${r2(r.st*0.5)}″ vs chart`}, est. ${r.cpmStep>0?'+':''}${r1(r.cpmStep)} CPM, ≈${Math.abs(r.st)/4} flex ${r.st>0?'stiffer':'softer'} (Hireko)`);
+  if(r.buttCut!=null)li.push(`Cut sheet: tip ${r2(r.tt)}″, butt ${r2(r.buttCut)}″ → shaft ${r2(r.inst)}″ installed (${r3(r.cap)}″ grip cap allowed); est. +${r1(r.cpmUp)} CPM from trim`+(r.buttCut<0?' <span class="hi">(shaft too short for this length)</span>':'')+(r.tt>num(b.trimMax??4)?` <span class="hi">(over ${b.trimMax??4}″ max tip trim)</span>`:''));
   if(r.lay!==num(b.wraps))li.push(`Tape: ${r.lay} layers for this club's butt (${cButt(b,c)})`);
   if(Math.abs(r.lenDelta)>0)li.push(`${r.lenDelta>0?'+':''}${r2(r.lenDelta)}″ vs head std length; rule-of-thumb lie ${r.lieSug>0?'+':''}${r2(r.lieSug)}°`);
-  return `<div class="fix"><span class="tag ${cls(r.d,tol)}">${swStr(r.idx)} → ${fmtT(r.t)}</span><b>${esc(c.name)}</b> <span class="note">${r1(r.total)} g · shaft ${r1(r.sg)} g @ ${r2(r.inst)}″</span><ul>${li.map(x=>'<li>'+x+'</li>').join('')}</ul></div>`}).join('')||'<p class="note">Add clubs to see corrections.</p>';
+  return `<div class="fix ${cls(r.d,tol)}"><span class="tag ${cls(r.d,tol)}">${swStr(r.idx)} → ${fmtT(r.t)}</span><b>${esc(c.name)}</b> <span class="note">${r1(r.total)} g · shaft ${r1(r.sg)} g @ ${r2(r.inst)}″</span><ul>${li.map(x=>'<li>'+x+'</li>').join('')}</ul></div>`}).join('')||'<p class="note">Add clubs to see corrections.</p>';
 }
 function all(){renderSel();const has=!!B();$('work').hidden=!has;$('empty').hidden=has||!$('wiz').hidden;if(has){$('wiz').hidden=true;renderSpec();renderTable();renderOut()}save()}
 
-SP.forEach(k=>$('s_'+k).addEventListener('input',e=>{const b=B();if(!b)return;if(k==='grip'){const o=String(b.grip),nv=e.target.value;b.clubs.forEach(c=>{if(c.tgt!=='none'&&(c.grip===''||c.grip==null||String(c.grip)===o))c.grip=nv});setTimeout(renderTable)}if(k==='target'){const o=swIdx(b.target),n=swIdx(e.target.value);if(o!=null&&n!=null)b.clubs.forEach(c=>{const t=swIdx(c.tgt);if(t!=null&&c.tgt!=='none')c.tgt=fmtT(t+n-o)});renderTable()}b[k]=['name','target'].includes(k)?e.target.value:e.target.value===''?'':num(e.target.value);if(k==='name')renderSel();if(['core','butt','gsize','gmodel'].includes(k)){b.wraps=wrapsFor(b.core,b.butt,b.gsize,b.gmodel).w;$('s_wraps').value=b.wraps}renderOut();save()}));
-$('tbl').addEventListener('input',e=>{const el=e.target;if(!el.dataset.k)return;const c=B().clubs[+el.dataset.i],k=el.dataset.k;c[k]=['name','meas','grip','cpm','tgt','hcg','butt','tipTrim','loftStd'].includes(k)?el.value:num(el.value);renderOut();save()});
+SP.forEach(k=>$('s_'+k).addEventListener('input',e=>{const b=B();if(!b)return;if(k==='grip'){const o=String(b.grip),nv=e.target.value;b.clubs.forEach(c=>{if(c.tgt!=='none'&&(c.grip===''||c.grip==null||String(c.grip)===o))c.grip=nv});setTimeout(renderTable)}if(k==='target'){const o=swIdx(b.target),n=swIdx(e.target.value);if(o!=null&&n!=null)b.clubs.forEach(c=>{const t=swIdx(c.tgt);if(t!=null&&c.tgt!=='none')c.tgt=fmtT(t+n-o)});renderTable()}b[k]=['name','target','tipType'].includes(k)?e.target.value:e.target.value===''?'':num(e.target.value);if(k==='name')renderSel();if(['core','butt','gsize','gmodel'].includes(k)){b.wraps=wrapsFor(b.core,b.butt,b.gsize,b.gmodel).w;$('s_wraps').value=b.wraps}renderOut();save()}));
+$('tbl').addEventListener('input',e=>{const el=e.target;if(!el.dataset.k)return;const c=B().clubs[+el.dataset.i],k=el.dataset.k;c[k]=['name','meas','grip','cpm','tgt','hcg','butt','tipTrim','loftStd','step'].includes(k)?el.value:num(el.value);renderOut();save()});
 $('tbl').addEventListener('click',e=>{const d=e.target.dataset.del;if(d==null)return;B().clubs.splice(+d,1);renderTable();renderOut();save()});
 $('addC').onclick=()=>{const b=B(),l=b.clubs[b.clubs.length-1];const n=l?{...l,name:'',len:r2(l.len-0.5),lenStd:r2(num(l.lenStd)-0.5),head:l.head+7,meas:''}:club('7i');b.clubs.push(n);renderTable();renderOut();save()};
 $('genS').onclick=()=>$('genBox').hidden=false;$('genX').onclick=()=>$('genBox').hidden=true;
@@ -453,9 +465,9 @@ $('sortP').onclick=()=>{const b=B();if(!b)return;const R=b.clubs.map(c=>calc(b,c
  const after=spread();$('sortMsg').innerHTML=`Parts re-assigned: spread to target ${r1(before)} → ${r1(after)} pts. Only swap parts of the same model. <button id="sortU">Undo</button>`;
  $('sortU').onclick=()=>{b.clubs=JSON.parse(sortUndo);$('sortMsg').textContent='Sort undone.';renderTable();renderOut();save()};renderTable();renderOut();save()};
 $('printWO').onclick=()=>{const b=B();if(!b)return;const R=b.clubs.map(c=>calc(b,c));const row=(c,r)=>{const fx=r.d==null||Math.abs(r.d)<=num(b.tol)?'—':r.d>0?`+${r1(r.d*PTG/(r.xh-14))} g head`:`−${r1(-r.d*PTG/(r.xh-14))} g head`;
-  return `<tr><td>${esc(c.name)}</td><td>${r2(r.L)}</td><td>${r.buttCut==null?'':r2(r.tt)}</td><td>${r.buttCut==null?'':r2(r.buttCut)}</td><td>${r2(r.inst)}</td><td>${esc(c.head)}</td><td>${r1(r.sg)}</td><td>${r1(r.gripG)}</td><td>${r.lay}</td><td>${r.loftBend?(r.loftBend>0?'+':'')+r2(r.loftBend)+'°':''}</td><td>${r.lieBend?(r.lieBend>0?'+':'')+r2(r.lieBend)+'°':''}</td><td>${r.t==null?'':fmtT(r.t)}</td><td>${swStr(r.idx)}</td><td>${fx}</td><td class="blank"></td><td class="blank"></td></tr>`};
+  return `<tr><td>${esc(c.name)}</td><td>${r2(r.L)}</td><td>${r.st?stepLbl(r.st):''}</td><td>${r.buttCut==null?'':r2(r.tt)}</td><td>${r.buttCut==null?'':r2(r.buttCut)}</td><td>${r3(r.Lpre)}</td><td>${r2(r.inst)}</td><td>${esc(c.head)}</td><td>${r1(r.sg)}</td><td>${r1(r.gripG)}</td><td>${r.lay}</td><td>${r.loftBend?(r.loftBend>0?'+':'')+r2(r.loftBend)+'°':''}</td><td>${r.lieBend?(r.lieBend>0?'+':'')+r2(r.lieBend)+'°':''}</td><td>${r.t==null?'':fmtT(r.t)}</td><td>${swStr(r.idx)}</td><td>${fx}</td><td class="blank"></td><td class="blank"></td></tr>`};
  $('wo').innerHTML=`<h1>${esc(b.name||'Build')} — work order</h1><p>${new Date().toLocaleDateString()} · Target ${esc(b.target)} ±${b.tol} · Grip ${esc(b.grip)} g, ${b.core} core, made ${sz64(+b.gmodel)} → ${sz64(+b.gsize)} · Tape ${b.wraps} layers × ${b.gpw} g</p>
- <table><thead><tr><th>Club</th><th>Length″</th><th>Tip trim″</th><th>Butt cut″</th><th>Shaft inst.″</th><th>Head g</th><th>Shaft g</th><th>Grip g</th><th>Tape layers</th><th>Loft bend</th><th>Lie bend</th><th>Target</th><th>Calc SW</th><th>Fix</th><th>Final SW</th><th>Done</th></tr></thead><tbody>${b.clubs.map((c,i)=>row(c,R[i])).join('')}</tbody></table>
+ <table><thead><tr><th>Club</th><th>Length″</th><th>Step</th><th>Tip trim″</th><th>Butt cut″</th><th>Assemble″</th><th>Shaft inst.″</th><th>Head g</th><th>Shaft g</th><th>Grip g</th><th>Tape layers</th><th>Loft bend</th><th>Lie bend</th><th>Target</th><th>Calc SW</th><th>Fix</th><th>Final SW</th><th>Done</th></tr></thead><tbody>${b.clubs.map((c,i)=>row(c,R[i])).join('')}</tbody></table>
  <p class="note">Calculated values are estimates from the model; weigh and swingweight each club before epoxy cures.</p>`;
  window.print()};
 $('autoCal').onclick=()=>{const b=B();if(!b)return;const R=b.clubs.map(c=>calc(b,c)).filter(r=>r.meas!=null);if(!R.length)return;b.cal=r2(R.reduce((s,r)=>s+(r.meas-(r.idx-num(b.cal))),0)/R.length);renderSpec();renderOut();save()};
@@ -463,7 +475,7 @@ $('buildSel').onchange=e=>{cur=e.target.value||null;$('wiz').hidden=true;all()};
 function openWiz(){cur=null;renderSel();$('work').hidden=true;$('empty').hidden=true;$('wiz').hidden=false;$('w_name').value='';$('wMsg').textContent='';$('w_name').focus()}
 $('newB').onclick=openWiz;$('newB2').onclick=openWiz;
 $('wChips').innerHTML=GROUPS.map(([g,a])=>`<div class="grpL">${g}</div><div class="chips">${a.map(n=>`<label class="chip"><input type="checkbox" value="${n}"${['4i','5i','6i','7i','8i','9i','PW'].includes(n)?' checked':''}><span>${n}</span></label>`).join('')}</div>`).join('');
-$('w_target').innerHTML=swOpts('D2');
+$('w_target').innerHTML=swOpts('D2');$('w_step').innerHTML=stepOpts(0);
 $('w_len').innerHTML=[-1,-.75,-.5,-.25,0,.25,.5,.75,1].map(v=>`<option value="${v}"${v?'':' selected'}>${v>0?'+':''}${v}″</option>`).join('');
 $('w_lie').innerHTML=[-3,-2,-1.5,-1,-.5,0,.5,1,1.5,2,3].map(v=>`<option value="${v}"${v?'':' selected'}>${v>0?'+':''}${v}° ${v>0?'upright':v<0?'flat':''}</option>`).join('');
 document.querySelectorAll('[data-pre]').forEach(bt=>bt.onclick=()=>{const a=bt.dataset.pre.split(',');document.querySelectorAll('#wChips input').forEach(i=>i.checked=a.includes(i.value))});
@@ -471,7 +483,7 @@ $('w_gsize').innerHTML=gsOpts(0);const wN=()=>$('w_wrapNote').textContent=wrapMs
 $('w_mat').onchange=e=>{$('w_isg').value=e.target.value==='graphite'?85:120};
 $('wX').onclick=()=>{$('wiz').hidden=true;all()};
 $('wGo').onclick=()=>{const names=[...document.querySelectorAll('#wChips input:checked')].map(i=>i.value);if(!names.length){$('wMsg').textContent='Pick at least one club.';return}
- const b=newBuild(names,{name:$('w_name').value.trim(),target:$('w_target').value,wedge:$('w_wedge').value,mat:$('w_mat').value,flex:$('w_flex').value,len:$('w_len').value,lie:$('w_lie').value,grip:$('w_grip').value,core:$('w_core').value,butt:$('w_butt').value,gsize:$('w_gsize').value,gmodel:$('w_gmodel').value,isg:$('w_isg').value,wsg:$('w_wsg').value});
+ const b=newBuild(names,{name:$('w_name').value.trim(),target:$('w_target').value,wedge:$('w_wedge').value,mat:$('w_mat').value,flex:$('w_flex').value,tipType:$('w_tipType').value,step:$('w_step').value,len:$('w_len').value,lie:$('w_lie').value,grip:$('w_grip').value,core:$('w_core').value,butt:$('w_butt').value,gsize:$('w_gsize').value,gmodel:$('w_gmodel').value,isg:$('w_isg').value,wsg:$('w_wsg').value});
  builds.push(b);cur=b.id;$('wiz').hidden=true;all()};
 $('dupB').onclick=()=>{if(!B())return;const s=JSON.parse(JSON.stringify(B()));s.id='b'+Date.now();s.name+=' (copy)';builds.push(s);cur=s.id;all()};
 function bindDel(){$('delB').onclick=()=>{if(!B())return;$('delWrap').innerHTML='<span class="conf">Delete this build? <button id="dY" class="dng">Delete</button><button id="dN">Keep</button></span>';$('dY').onclick=()=>{cloudDel(cur);builds=builds.filter(b=>b.id!==cur);cur=null;resetDel2();all()};$('dN').onclick=resetDel2}}
