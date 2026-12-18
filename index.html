@@ -36,7 +36,8 @@ svg text{font:13px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:va
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-bottom:12px}
 .kpi b{display:block;font-weight:700;font-size:26px;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .kpi span{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
-.spec label{display:grid;grid-template-columns:minmax(0,1fr) auto 96px;gap:8px;align-items:center;padding:4px 0;font-size:14px}
+.spec .row{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:0 28px}
+.spec label{display:grid;grid-template-columns:minmax(0,1fr) auto 140px;gap:8px;align-items:center;padding:4px 0;font-size:14px}
 .spec label input,.spec label select{width:100%}
 .spec h3{font-size:11px;color:var(--mut);margin:16px 0 4px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;border-top:1px solid var(--ln);padding-top:12px}
 .scroll{overflow-x:auto;border:1px solid var(--ln);border-radius:6px}
@@ -76,6 +77,12 @@ code{font-size:13px}
 .sync.err i,.sync.off i{background:var(--rd)}.sync.err{border-color:var(--rd);color:var(--rd)}
 @keyframes pulse{50%{opacity:.3}}
 #wo{display:none}
+.optH{font-size:11px;color:var(--mut);margin:18px 0 0;font-weight:600;text-transform:uppercase;letter-spacing:.08em;border-top:1px solid var(--ln);padding-top:12px}.optH .note{text-transform:none;letter-spacing:0;font-weight:400}
+details.opt{padding:8px 0}details.opt>summary{font-weight:500;font-size:14px}details.opt[open]>summary{margin-bottom:6px}
+.sumv{color:var(--mut);font-weight:400;margin-left:10px;font-size:13px}.sumv b{color:var(--ink);font-weight:600}
+#tbl:not(.all) .adv{display:none}
+.hid{color:var(--ink);font-weight:500}
+.fix details{border:0;padding:4px 0 0}.fix details summary{font-weight:500;font-size:13px;color:var(--mut)}
 @media print{body>*{display:none!important}#wo{display:block!important;color:#000;font:11px/1.35 Inter,Arial,sans-serif}#wo h1{font-size:20px;margin:0 0 4px}#wo table{border-collapse:collapse;width:100%}#wo th,#wo td{border:1px solid #999;padding:3px 4px;text-align:center;white-space:nowrap}#wo td.blank{min-width:44px}@page{size:landscape;margin:10mm}}
 @media(prefers-reduced-motion:reduce){.sync.busy i{animation:none}}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -114,7 +121,7 @@ td select{font-size:14px;padding:4px 4px}
 
 <div class="band" id="wiz" hidden style="padding-top:0"><div class="wrap panel">
   <h2>New build: choose the clubs</h2>
-  <p class="note">Each club you pick is filled in with typical specs for its type, and every value stays editable afterwards. <span class="flag">Typical values, not a published standard</span> Lengths, head weights and lofts are industry-typical averages. 5-iron 61° and 7-iron 62° lies match Mitchell Golf. CPM shifts 10 per flex, per Mitchell Golf. Check the head and shaft makers' spec sheets.</p>
+  <p class="note">Each club is prefilled with typical specs for its type; everything stays editable. <span class="flag">Typical values, not a published standard</span> Check the head and shaft makers' spec sheets.</p>
   <div class="bar" style="margin-top:8px"><span class="note">Quick picks:</span>
     <button data-pre="4i,5i,6i,7i,8i,9i,PW">4–PW</button><button data-pre="5i,6i,7i,8i,9i,PW,GW">5–GW</button><button data-pre="GW,SW,LW">Wedges</button><button data-pre="Driver,3W,5W,4H,5i,6i,7i,8i,9i,PW,GW,SW,LW">Full bag</button><button data-pre="">Clear</button></div>
   <div id="wChips"></div>
@@ -125,45 +132,60 @@ td select{font-size:14px;padding:4px 4px}
     <label>Iron &amp; hybrid shafts<select id="w_mat"><option value="steel">Steel</option><option value="graphite">Graphite</option></select></label>
     <label>Iron &amp; hybrid shaft weight (g, raw)<input id="w_isg" type="number" step="0.5" value="120"></label>
     <label>Wood shaft weight (g, raw)<input id="w_wsg" type="number" step="0.5" value="60"></label>
-    <label>Shaft tip<select id="w_tipType"><option value="parallel">Parallel</option><option value="taper">Taper</option></select></label>
-    <label>Stepping<select id="w_step"></select></label>
-    <label>Flex<select id="w_flex"><option>L</option><option>A</option><option>R</option><option selected>S</option><option>X</option></select></label>
+    
+    
+    
     <label>Length vs standard<select id="w_len"></select></label>
     <label>Lie vs standard<select id="w_lie"></select></label>
     <label>Grip weight (g)<input id="w_grip" type="number" step="0.5" value="50"></label>
-    <label>Grip core<select id="w_core"><option value="0.58">.580 round</option><option value="0.6" selected>.600 round</option></select></label>
-    <label>Shaft butt diameter<select id="w_butt"><option value="0.58">.580</option><option value="0.6" selected>.600</option><option value="0.62">.620</option></select></label>
-    <label>Grip size as made<select id="w_gmodel"><option value="-1">Undersize (−1/64″)</option><option value="0" selected>Standard</option><option value="4">Midsize (+1/16″)</option><option value="8">Jumbo (+1/8″)</option></select></label>
+    
+    
+    
 <label>Desired grip size<select id="w_gsize"></select></label>
     <p class="note" id="w_wrapNote" style="grid-column:1/-1;margin:0"></p>
   </div>
+  <details style="margin-top:12px"><summary>More options <span class="sumv">flex, shaft tip, stepping, grip core, butt, grip size as made (defaults: S, parallel, none, .600, .600, standard)</span></summary><div class="wgrid" style="margin-top:6px">
+    <label>Shaft tip<select id="w_tipType"><option value="parallel">Parallel</option><option value="taper">Taper</option></select></label>
+    <label>Stepping<select id="w_step"></select></label>
+    <label>Flex<select id="w_flex"><option>L</option><option>A</option><option>R</option><option selected>S</option><option>X</option></select></label>
+    <label>Grip core<select id="w_core"><option value="0.58">.580 round</option><option value="0.6" selected>.600 round</option></select></label>
+    <label>Shaft butt diameter<select id="w_butt"><option value="0.58">.580</option><option value="0.6" selected>.600</option><option value="0.62">.620</option></select></label>
+    <label>Grip size as made<select id="w_gmodel"><option value="-1">Undersize (−1/64″)</option><option value="0" selected>Standard</option><option value="4">Midsize (+1/16″)</option><option value="8">Jumbo (+1/8″)</option></select></label>
+  </div></details>
   <p class="note" id="wMsg"></p>
   <div class="bar"><button class="pri" id="wGo">Create build</button><button id="wX">Cancel</button></div>
 </div></div>
 
 <div id="work">
-<div class="band" style="padding-top:0"><div class="wrap grid">
-  <div class="panel">
-    <div class="kpis" id="kpis"></div>
-    <div class="fig" id="fig"><svg id="svg"></svg></div>
-    <p class="note" id="figNote"></p>
-  </div>
+<div class="band" style="padding-top:0"><div class="wrap">
   <div class="panel spec" id="spec">
     <h2>Build spec</h2>
+    <div class="row">
     <label>Customer / build<input id="s_name"></label>
     <label>Target swingweight<select id="s_target"></select></label>
     <label>Tolerance (± pts)<input id="s_tol" type="number" step="0.5"></label>
-    <h3>Grip &amp; tape (applies to every club)</h3>
     <label>Grip weight (g)<input id="s_grip" type="number" step="0.5"></label>
+    <label>Desired grip size<select id="s_gsize"></select></label>
+    </div>
+    <p class="note" id="wrapNote" style="margin:4px 0 0"></p>
+    <p class="optH">Optional settings <span class="note">· collapsed; each line shows what is set</span></p>
+    <details class="opt" data-g="grip"><summary>Grip &amp; tape details<span class="sumv" id="v_grip"></span></summary><div class="row">
     <label>Grip core<select id="s_core"><option value="0.58">.580 round</option><option value="0.6" selected>.600 round</option></select></label>
     <label>Shaft butt diameter<select id="s_butt"><option value="0.58">.580</option><option value="0.6" selected>.600</option><option value="0.62">.620</option></select></label>
     <label>Grip size as made<select id="s_gmodel"><option value="-1">Undersize (−1/64″)</option><option value="0" selected>Standard</option><option value="4">Midsize (+1/16″)</option><option value="8">Jumbo (+1/8″)</option></select></label>
-<label>Desired grip size<select id="s_gsize"></select></label>
     <label>Tape layers (incl. base)<input id="s_wraps" type="number" step="1"></label>
-    <p class="note" id="wrapNote" style="margin:2px 0 0"></p>
     <label>Tape weight per wrap (g)<input id="s_gpw" type="number" step="0.1"></label>
     <label>Ferrule weight (g)<input id="s_fer" type="number" step="0.1"></label>
-    <h3>Geometry (inches from butt / ground line)</h3>
+    </div></details>
+    <details class="opt" data-g="trim"><summary>Shaft trimming &amp; stepping<span class="sumv" id="v_trim"></span></summary><div class="row">
+    <label>Shaft tip<select id="s_tipType"><option value="parallel">Parallel</option><option value="taper">Taper</option></select></label>
+    <label>Set stepping (irons/hybrids)<select id="s_step"></select></label>
+    <label>Tip trim, first iron/hybrid (″)<input id="s_trimStart" type="number" step="0.125"></label>
+    <label>Tip trim step per club (″)<input id="s_trimStep" type="number" step="0.125"></label>
+    <label>Max tip trim (″)<input id="s_trimMax" type="number" step="0.25"></label>
+    <label>CPM per 1″ tip trim<input id="s_cpmIn" type="number" step="0.5"></label>
+    </div><div class="bar" style="margin:6px 0"><button id="applyTrim">Apply trim pattern to Tip trim column</button></div></details>
+    <details class="opt" data-g="geo"><summary>Model geometry<span class="sumv" id="v_geo"></span></summary><div class="row">
     <label>Head CG offset from club end<input id="s_hcg" type="number" step="0.1"></label>
     <label>Shaft tip above ground line<input id="s_tip" type="number" step="0.1"></label>
     <label>Ferrule above ground line<input id="s_ferh" type="number" step="0.1"></label>
@@ -171,23 +193,19 @@ td select{font-size:14px;padding:4px 4px}
     <label>Length change per 1° lie bend (″)<input id="s_lieLen" type="number" step="0.004"></label>
     <label>Grip CG from butt<input id="s_gcg" type="number" step="0.1"></label>
     <label>Tape CG from butt<input id="s_tcg" type="number" step="0.1"></label>
-    <h3>Shaft trimming</h3>
-    <label>Shaft tip<select id="s_tipType"><option value="parallel">Parallel</option><option value="taper">Taper</option></select></label>
-    <label>Set stepping (irons/hybrids)<select id="s_step"></select></label>
-    <label>Tip trim, first iron/hybrid (″)<input id="s_trimStart" type="number" step="0.125"></label>
-    <label>Tip trim step per club (″)<input id="s_trimStep" type="number" step="0.125"></label>
-    <label>Max tip trim (″)<input id="s_trimMax" type="number" step="0.25"></label>
-    <label>CPM per 1″ tip trim<input id="s_cpmIn" type="number" step="0.5"></label>
-    <div class="bar" style="margin:6px 0"><button id="applyTrim">Apply trim pattern</button></div>
+    </div></details>
+    <details class="opt" data-g="cal"><summary>Scale calibration<span class="sumv" id="v_cal"></span></summary><div class="row">
     <label>Calibration offset (pts)<input id="s_cal" type="number" step="0.1"></label>
-    <div class="bar" style="margin-top:8px"><button id="autoCal">Calibrate from measured</button></div>
-    <p class="note" id="calNote"></p>
+    </div><div class="bar" style="margin-top:8px"><button id="autoCal">Calibrate from measured</button></div>
+    <p class="note" id="calNote"></p></details>
   </div>
+  <div class="kpis" id="kpis" style="margin-top:16px"></div>
 </div></div>
 
 <div class="band" style="padding-top:0"><div class="wrap">
   <div class="top" style="margin-bottom:10px"><h2 style="margin:0">Components by club</h2>
-    <div class="bar"><button id="addC">Add club</button><button id="genS">Fill progression…</button><button id="sortP">Auto-sort parts</button><button id="printWO">Print work order</button></div></div>
+    <div class="bar"><button id="addC">Add club</button><button id="genS">Fill progression…</button><button id="sortP">Auto-sort parts</button><button id="printWO" class="pri">Print work order</button></div></div>
+  <div class="bar" style="margin-bottom:8px"><button id="allCols" aria-pressed="false">Show all columns</button><span class="note" id="hidNote"></span></div>
   <div id="genBox" class="panel" hidden style="margin-bottom:12px">
     <div class="bar">
       <label class="conf">From row 1, length step (in) <input id="g_len" type="number" step="0.125" value="0.5" style="width:80px"></label>
@@ -199,12 +217,15 @@ td select{font-size:14px;padding:4px 4px}
   </div>
   <p class="note" id="sortMsg"></p>
   <div class="scroll"><table id="tbl"></table></div>
-  <p class="note">Shaft g and length are the <i>uncut</i> raw values; the tool trims them to the installed length. Blank measured SW is fine. Grip g per club overrides the set grip weight.</p>
+  <p class="note">Shaft g and length are the <i>uncut</i> raw values; the tool trims them to the installed length. Lie spec vs Head lie gives the bend.</p>
 </div></div>
 
 <div class="band" style="padding-top:0"><div class="wrap">
   <h2>Corrections to hit spec</h2>
   <div class="fixes" id="fixes"></div>
+  <details id="chartD" style="margin-top:16px"><summary>Swingweight chart</summary>
+    <div class="fig" id="fig"><svg id="svg"></svg></div>
+    <p class="note" id="figNote"></p></details>
 </div></div>
 
 </div>
@@ -249,6 +270,7 @@ const PTG=1.75*28.3495; // g·in per SW point
 const COLS=[
  ['name','Club','t'],['len','Length″'],['head','Head g'],['hcg','Head CG off″'],['shaftG','Shaft g raw'],['shaftL','Shaft raw″'],['tipTrim','Tip trim″ (chart)'],['step','Step','st'],['bp','Balance %'],['cpm','CPM'],
  ['loft','Loft° spec'],['loftStd','Head loft°'],['lie','Lie° spec'],['lieStd','Head lie°'],['lenStd','Head std len″'],['tipW','Tip wt g'],['lead','Lead tape g'],['grip','Grip g'],['butt','Butt dia'],['tgt','Target SW','s'],['meas','Measured SW','t']];
+const ADV=new Set(['hcg','step','bp','cpm','loft','loftStd','lenStd','tipW','lead','grip','butt','tgt','meas']),A=k=>ADV.has(k)?' class="adv"':'';
 function club(n,len,head,loft,lie){return{name:n,len,head,shaftG:125,shaftL:41,bp:50,cpm:'',loft,lie,lieStd:lie,lenStd:len,tipW:0,lead:0,grip:'',meas:''}}
 // Typical specs: [length", head g, loft°, lie°, type]. Typical values only; check head and shaft makers' specs.
 const TYP={Driver:[45.5,200,10.5,58,'W'],'3W':[43,215,15,58.5,'W'],'5W':[42.5,220,18,59,'W'],'7W':[42,225,21,59.5,'W'],
@@ -384,10 +406,10 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 const SP=['name','target','tol','grip','core','butt','gmodel','gsize','tipType','step','cap','lieLen','trimStart','trimStep','trimMax','cpmIn','wraps','gpw','fer','hcg','tip','ferh','gcg','tcg','cal'];
 function renderSpec(){const b=B();b.tipType??='parallel';b.step??=0;b.cap??=0.125;b.lieLen??=0.016;$('s_step').innerHTML=stepOpts(b.step);$('s_target').innerHTML=swOpts(b.target);$('s_gsize').innerHTML=gsOpts(b.gsize??0);if(b.core==null){b.core=0.6;b.butt=0.6;b.gsize=0}if(b.trimStep==null){b.trimStart=0;b.trimStep=0.5;b.trimMax=4;b.cpmIn=5}if(b.gmodel==null){b.gmodel=0}SP.forEach(k=>$('s_'+k).value=b[k]??'')}
 function renderTable(){const b=B();
- let h='<thead><tr>'+COLS.map(c=>`<th>${c[1]}${q(c[0])}</th>`).join('')+`<th class="grp">Total g${q('total')}</th><th>SW${q('sw')}</th><th>To target${q('target')}</th><th>Lie bend${q('bend')}</th><th>Loft bend${q('lbend')}</th><th>Butt cut″${q('buttCut')}</th><th>Trim CPM${q('trimCpm')}</th><th>Grip size${q('dia')}</th><th>Tape${q('gpw')}</th><th></th></tr></thead><tbody>`;
- b.clubs.forEach((c,i)=>{h+='<tr>'+COLS.map(([k,,t])=>t==='st'?`<td><select data-i="${i}" data-k="${k}" aria-label="step ${i+1}">${stepOpts(c[k]??'','Set')}</select></td>`:t==='s'?`<td><select data-i="${i}" data-k="${k}" aria-label="target ${i+1}">${swOpts(c[k]||'','Set')}</select></td>`:`<td><input class="${k==='name'?'nm':''}" data-i="${i}" data-k="${k}" ${t?'':`type="number" step="${STEP[k]||1}" inputmode="decimal"`} value="${esc(c[k]??'')}" aria-label="${k} ${i+1}"></td>`).join('')+
-  `<td class="out grp" id="o_t${i}"></td><td class="out" id="o_s${i}"></td><td class="out" id="o_d${i}"></td><td class="out" id="o_l${i}"></td><td class="out" id="o_lb${i}"></td><td class="out" id="o_bc${i}"></td><td class="out" id="o_cp${i}"></td><td class="out" id="o_g${i}"></td><td class="out" id="o_tp${i}"></td><td><button data-del="${i}" aria-label="Remove club" style="min-height:30px;padding:2px 8px">×</button></td></tr>`});
- $('tbl').innerHTML=h+'</tbody>';
+ let h='<thead><tr>'+COLS.map(c=>`<th${A(c[0])}>${c[1]}${q(c[0])}</th>`).join('')+`<th class="grp">SW${q('sw')}</th><th>To target${q('target')}</th><th>Butt cut″${q('buttCut')}</th><th>Lie bend${q('bend')}</th><th class="adv">Total g${q('total')}</th><th class="adv">Loft bend${q('lbend')}</th><th class="adv">Trim CPM${q('trimCpm')}</th><th class="adv">Grip size${q('dia')}</th><th class="adv">Tape${q('gpw')}</th><th></th></tr></thead><tbody>`;
+ b.clubs.forEach((c,i)=>{h+='<tr>'+COLS.map(([k,,t])=>t==='st'?`<td${A(k)}><select data-i="${i}" data-k="${k}" aria-label="step ${i+1}">${stepOpts(c[k]??'','Set')}</select></td>`:t==='s'?`<td${A(k)}><select data-i="${i}" data-k="${k}" aria-label="target ${i+1}">${swOpts(c[k]||'','Set')}</select></td>`:`<td${A(k)}><input class="${k==='name'?'nm':''}" data-i="${i}" data-k="${k}" ${t?'':`type="number" step="${STEP[k]||1}" inputmode="decimal"`} value="${esc(c[k]??'')}" aria-label="${k} ${i+1}"></td>`).join('')+
+  `<td class="out grp" id="o_s${i}"></td><td class="out" id="o_d${i}"></td><td class="out" id="o_bc${i}"></td><td class="out" id="o_l${i}"></td><td class="out adv" id="o_t${i}"></td><td class="out adv" id="o_lb${i}"></td><td class="out adv" id="o_cp${i}"></td><td class="out adv" id="o_g${i}"></td><td class="out adv" id="o_tp${i}"></td><td><button data-del="${i}" aria-label="Remove club" style="min-height:30px;padding:2px 8px">×</button></td></tr>`});
+ $('tbl').innerHTML=h+'</tbody>';$('tbl').classList.toggle('all',showAll);
 }
 function renderOut(){const b=B();if(!b)return;$('wrapNote').textContent=wrapMsg(b.core,b.butt,b.gsize,b.gmodel)+(num(b.wraps)!==wrapsFor(b.core,b.butt,b.gsize,b.gmodel).w?' (Layers edited by hand: '+b.wraps+'.)':'');const tol=num(b.tol);
  const R=b.clubs.map(c=>calc(b,c));
@@ -399,17 +421,31 @@ function renderOut(){const b=B();if(!b)return;$('wrapNote').textContent=wrapMsg(
   $('o_g'+i).textContent=sz64(Math.round(r.dia*64));$('o_tp'+i).textContent=r.lay+' · '+r1(r.tape)+' g';
   const lb=$('o_lb'+i);lb.textContent=r.loftBend?(r.loftBend>0?'+':'')+r2(r.loftBend)+'° / bounce '+(r.loftBend>0?'+':'')+r2(r.loftBend)+'°':'–';
   const bc=$('o_bc'+i);bc.textContent=r.buttCut==null?'–':r2(r.buttCut)+(r.st?' · '+stepLbl(r.st):'');bc.className='out'+(r.buttCut!=null&&r.buttCut<0?' hi':'');
-  const cp=$('o_cp'+i);cp.textContent=r.tt?'+'+r1(r.cpmUp):'–';cp.className='out'+(r.tt>num(b.trimMax??4)?' hi':'');
+  const cp=$('o_cp'+i);cp.textContent=r.tt?'+'+r1(r.cpmUp):'–';cp.className='out adv'+(r.tt>num(b.trimMax??4)?' hi':'');
  });
  const t=swIdx(b.target),inS=R.filter(r=>r.d!=null&&Math.abs(r.d)<=tol).length;
  const RT=R.filter(r=>r.t!=null),sws=(RT.length?RT:R).map(r=>r.idx),spread=sws.length?Math.max(...sws)-Math.min(...sws):0;
  const tot=R.reduce((s,r)=>s+Math.max(0,r.d||0),0);
  $('kpis').innerHTML=[[inS+' / '+R.filter(r=>r.d!=null).length,'clubs within ±'+tol+' of target'],[r1(spread)+' pts','swingweight spread'],[R.length?swStr(sws.reduce((a,v)=>a+v,0)/sws.length):'–','set average'],[sz64(Math.round((num(b.wraps)-1+gOff(b.core,b.butt)+num(b.gmodel))))+' grip',b.wraps+' tape layers incl. base']]
   .map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
- draw(R,t,tol,b);renderFixes(R,b,tol);
+ draw(R,t,tol,b);renderFixes(R,b,tol);renderSums(b);renderHidden(b);
  const ms=R.filter(r=>r.meas!=null);
  $('calNote').textContent=ms.length?`${ms.length} measured club(s): model differs by ${r1(ms.reduce((s,r)=>s+(r.meas-(r.idx-num(b.cal))),0)/ms.length)} pts before offset.`:'Enter a measured SW in the table to calibrate.';
 }
+// Optional groups: show 'Defaults' or the values that differ from default, so collapsed settings stay visible.
+const OPT={grip:[['core',0.6,'core',v=>'.'+String(Math.round(v*1000)).padStart(3,'0')],['butt',0.6,'butt',v=>'.'+String(Math.round(v*1000)).padStart(3,'0')],['gmodel',0,'grip made',v=>sz64(+v)],['gpw',1.6,'tape wt',v=>v+' g/layer'],['fer',1.2,'ferrule',v=>v+' g']],
+ trim:[['tipType','parallel','tip',v=>v],['step',0,'stepping',v=>stepLbl(v)],['trimStart',0,'first trim',v=>v+'″'],['trimStep',0.5,'trim step',v=>v+'″'],['trimMax',4,'max trim',v=>v+'″'],['cpmIn',5,'CPM/in',v=>v]],
+ geo:[['hcg',0,'head CG',v=>v+'″'],['tip',1.5,'tip height',v=>v+'″'],['ferh',2.5,'ferrule height',v=>v+'″'],['cap',0.125,'cap',v=>v+'″'],['lieLen',0.016,'lie length',v=>v+'″/°'],['gcg',4.6,'grip CG',v=>v+'″'],['tcg',5.25,'tape CG',v=>v+'″']],
+ cal:[['cal',0,'offset',v=>(v>0?'+':'')+v+' pts']]};
+function renderSums(b){Object.entries(OPT).forEach(([g,a])=>{const ch=a.filter(([k,d])=>typeof d==='number'?Math.abs(num(b[k]??d)-d)>1e-9:String(b[k]??d)!==d).map(([k,,l,f])=>`${l} <b>${esc(f(typeof b[k]==='string'&&isNaN(+b[k])?b[k]:num(b[k])))}</b>`);
+  if(g==='grip'){const w=wrapsFor(b.core,b.butt,b.gsize,b.gmodel).w;ch.unshift(`tape <b>${b.wraps} layer${b.wraps==1?'':'s'}</b>${num(b.wraps)!==w?' (hand-edited)':''}`)}
+  $('v_'+g).innerHTML=ch.length?ch.join(' · '):'Defaults'})}
+let showAll=false;
+const HID={tgt:'per-club target',step:'per-club step',tipW:'tip weight',lead:'lead tape',grip:'per-club grip g',butt:'per-club butt dia',loftStd:'loft bend',meas:'measured SW'};
+function renderHidden(b){const n={};b.clubs.forEach(c=>{const e=v=>v!==''&&v!=null;
+  if(e(c.tgt)&&c.tgt!==b.target)n.tgt=1;if(e(c.step))n.step=1;if(num(c.tipW))n.tipW=1;if(num(c.lead))n.lead=1;
+  if(e(c.grip)&&num(c.grip)!==num(b.grip))n.grip=1;if(e(c.butt)&&num(c.butt)!==num(b.butt))n.butt=1;if(e(c.loftStd)&&num(c.loft)!==num(c.loftStd))n.loftStd=1;if(e(c.meas))n.meas=1});
+ const k=Object.keys(n);$('hidNote').innerHTML=showAll?'':k.length?`<span class="hid">In use in hidden columns:</span> ${k.map(x=>HID[x]).join(', ')}`:'Hidden columns: head CG, step, balance, CPM, loft, head std length, tip weight, lead tape, per-club grip and butt, per-club target, measured SW. All at defaults.'}
 function draw(R,t,tol,b){const s=$('svg'),W=s.clientWidth,H=s.clientHeight;if(!W||!R.length){s.innerHTML='';return}
  const ml=48,mr=16,mt=18,mb=34,vals=(R.some(r=>r.t!=null)?R.filter(r=>r.t!=null):R).map(r=>r.idx).concat(R.filter(r=>r.t!=null).flatMap(r=>[r.t-tol-2,r.t+tol+2])).concat(R.filter(r=>r.meas!=null).map(r=>r.meas));
  let lo=Math.floor(Math.min(...vals)-1),hi=Math.ceil(Math.max(...vals)+1);
@@ -431,19 +467,19 @@ function draw(R,t,tol,b){const s=$('svg'),W=s.clientWidth,H=s.clientHeight;if(!W
 function renderFixes(R,b,tol){
  $('fixes').innerHTML=R.map((r,i)=>{const c=b.clubs[i];if(r.d==null)return '';
   const dM=r.d*PTG,hd=dM/(r.xh-14),tw=dM/(r.xt-14),gr=-dM/(14-num(b.gcg)),cw=-dM/(14-1);
-  const ok=Math.abs(r.d)<=tol;let li=[];
+  const ok=Math.abs(r.d)<=tol;let li=[],mo=[];
   if(ok)li.push('In spec. No weight change needed.');
-  else if(r.d>0){li.push(`Add <b>${r1(hd)} g</b> lead tape / head weight (GolfWorks key: ${r1(r.d*2)} g)`);li.push(`or <b>${r1(tw)} g</b> tip weight in the shaft`);li.push(`or a <b>${r1(-gr)} g</b> lighter grip`);}
-  else{li.push(`Remove <b>${r1(-hd)} g</b> from the head (sole weight / grind / swap)`);li.push(`or a <b>${r1(gr)} g</b> heavier grip (rule of thumb ~${r1(-r.d*4.5)} g)`);li.push(`or <b>${r1(cw)} g</b> counterweight ~1″ into the butt`);}
-  li.push(`±½″ length here ≈ ${r1(0.5*(num(c.head)+num(c.lead))/PTG)} pts (GolfWorks key: 3)`);
+  else if(r.d>0){li.push(`Add <b>${r1(hd)} g</b> lead tape / head weight (GolfWorks key: ${r1(r.d*2)} g)`);mo.push(`or <b>${r1(tw)} g</b> tip weight in the shaft`);mo.push(`or a <b>${r1(-gr)} g</b> lighter grip`);}
+  else{li.push(`Remove <b>${r1(-hd)} g</b> from the head (sole weight / grind / swap)`);mo.push(`or a <b>${r1(gr)} g</b> heavier grip (rule of thumb ~${r1(-r.d*4.5)} g)`);mo.push(`or <b>${r1(cw)} g</b> counterweight ~1″ into the butt`);}
+  mo.push(`±½″ length here ≈ ${r1(0.5*(num(c.head)+num(c.lead))/PTG)} pts (GolfWorks key: 3)`);
   if(Math.abs(r.lieBend)>0)li.push(`Bend lie ${r2(Math.abs(r.lieBend))}° ${r.lieBend>0?'upright':'flat'} (≈${r1(Math.abs(r.lieBend)/3)} SW pt per Mitchell; re-check)`+(Math.abs(r.lieBend)>2?' <span class="hi">(over 2°: check hosel/material limit)</span>':''));
   if(r.loftBend)li.push(`Bend loft ${r2(Math.abs(r.loftBend))}° ${r.loftBend>0?'weak':'strong'}: bounce ${r.loftBend>0?'+':'−'}${r2(Math.abs(r.loftBend))}° (Mitchell: 1° loft = 1° bounce)`+(Math.abs(r.loftBend)>2?' <span class="hi">(over 2°: check hosel/material limit)</span>':''));
   if(r.lieLen)li.push(`Assemble at <b>${r3(r.Lpre)}″</b> so it finishes at ${r2(r.L)}″ after the ${r2(Math.abs(r.lieBend))}° ${r.lieBend>0?'upright':'flat'} bend (${r.lieBend>0?'upright bend shortens':'flat bend lengthens'} the measured length)`);
-  if(r.st)li.push(`${stepLbl(r.st)} step: ${r.taper?`${r.st>0?'shorter':'longer'} raw taper shaft (${r2(r.rawL)}″)`:`tip trim ${r.st>0?'+':''}${r2(r.st*0.5)}″ vs chart`}, est. ${r.cpmStep>0?'+':''}${r1(r.cpmStep)} CPM, ≈${Math.abs(r.st)/4} flex ${r.st>0?'stiffer':'softer'} (Hireko)`);
+  if(r.st)mo.push(`${stepLbl(r.st)} step: ${r.taper?`${r.st>0?'shorter':'longer'} raw taper shaft (${r2(r.rawL)}″)`:`tip trim ${r.st>0?'+':''}${r2(r.st*0.5)}″ vs chart`}, est. ${r.cpmStep>0?'+':''}${r1(r.cpmStep)} CPM, ≈${Math.abs(r.st)/4} flex ${r.st>0?'stiffer':'softer'} (Hireko)`);
   if(r.buttCut!=null)li.push(`Cut sheet: tip ${r2(r.tt)}″, butt ${r2(r.buttCut)}″ → shaft ${r2(r.inst)}″ installed (${r3(r.cap)}″ grip cap allowed); est. +${r1(r.cpmUp)} CPM from trim`+(r.buttCut<0?' <span class="hi">(shaft too short for this length)</span>':'')+(r.tt>num(b.trimMax??4)?` <span class="hi">(over ${b.trimMax??4}″ max tip trim)</span>`:''));
-  if(r.lay!==num(b.wraps))li.push(`Tape: ${r.lay} layers for this club's butt (${cButt(b,c)})`);
-  if(Math.abs(r.lenDelta)>0)li.push(`${r.lenDelta>0?'+':''}${r2(r.lenDelta)}″ vs head std length; rule-of-thumb lie ${r.lieSug>0?'+':''}${r2(r.lieSug)}°`);
-  return `<div class="fix ${cls(r.d,tol)}"><span class="tag ${cls(r.d,tol)}">${swStr(r.idx)} → ${fmtT(r.t)}</span><b>${esc(c.name)}</b> <span class="note">${r1(r.total)} g · shaft ${r1(r.sg)} g @ ${r2(r.inst)}″</span><ul>${li.map(x=>'<li>'+x+'</li>').join('')}</ul></div>`}).join('')||'<p class="note">Add clubs to see corrections.</p>';
+  if(r.lay!==num(b.wraps))mo.push(`Tape: ${r.lay} layers for this club's butt (${cButt(b,c)})`);
+  if(Math.abs(r.lenDelta)>0)mo.push(`${r.lenDelta>0?'+':''}${r2(r.lenDelta)}″ vs head std length; rule-of-thumb lie ${r.lieSug>0?'+':''}${r2(r.lieSug)}°`);
+  return `<div class="fix ${cls(r.d,tol)}"><span class="tag ${cls(r.d,tol)}">${swStr(r.idx)} → ${fmtT(r.t)}</span><b>${esc(c.name)}</b> <span class="note">${r1(r.total)} g · shaft ${r1(r.sg)} g @ ${r2(r.inst)}″</span><ul>${li.map(x=>'<li>'+x+'</li>').join('')}</ul>${mo.length?`<details><summary>Other options &amp; notes (${mo.length})</summary><ul>${mo.map(x=>'<li>'+x+'</li>').join('')}</ul></details>`:''}</div>`}).join('')||'<p class="note">Add clubs to see corrections.</p>';
 }
 function all(){renderSel();const has=!!B();$('work').hidden=!has;$('empty').hidden=has||!$('wiz').hidden;if(has){$('wiz').hidden=true;renderSpec();renderTable();renderOut()}save()}
 
@@ -496,6 +532,7 @@ function imp(txt){try{const d=JSON.parse(txt),arr=Array.isArray(d)?d:d.builds||[
 $('impT').onclick=()=>imp($('json').value);
 $('impF').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(imp)};
 const ro=new ResizeObserver(()=>renderOut());ro.observe($('fig'));
+$('allCols').onclick=e=>{showAll=!showAll;e.target.textContent=showAll?'Show essential columns only':'Show all columns';e.target.setAttribute('aria-pressed',showAll);$('tbl').classList.toggle('all',showAll);renderOut()};
 all();
 // ---- Firebase cloud sync (Firestore: users/{uid}/builds/{id}) ----
 var fbDb=null,fbUser=null,pushT=null,pushed={};
